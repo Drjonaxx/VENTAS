@@ -2467,10 +2467,68 @@ function mensajePaso(c, canal, paso) {
 }
 
 function asuntoDe(c) {
-  return c.lado === "proveedor"
-    ? "Consulta de compra: " + prod0(c) + " para Puerto Rico"
-    : prod0(c) + " de " + ((c.mercados || [])[0] || "origen caribeño") +
-      ", entrega directa a San Juan";
+  if (c.lado === "proveedor") return "Consulta de compra: " + prod0(c) + " para Puerto Rico";
+  if (preguntaPrimero(c)) {
+    return "Proveedores verificados en " + ((c.mercados || [])[0] || "República Dominicana") +
+      " para " + (c.nombre || "su empresa");
+  }
+  return prod0(c) + " de " + ((c.mercados || [])[0] || "origen caribeño") +
+    (entraPorSanJuan(c) ? ", entrega directa a San Juan" : "");
+}
+
+/* ¿Hay en el libro un proveedor de eso que ya contestó? Si no lo hay,
+   "represento exportadores verificados de frutas" es una promesa sin
+   respaldo: el comprador pregunta precio y la conversación se muere
+   ahí. Mejor preguntarle qué le sirve y salir a buscarlo, que es
+   además el orden en que trabaja un corredor de verdad. */
+function proveedorRespaldo(c) {
+  return (estado.contactos || []).find(function (p) {
+    return p.lado === "proveedor" && (p.productos || []).length &&
+      RESPONDIO.indexOf(p.estado) >= 0 && coincideProducto(c.productos, p.productos);
+  }) || null;
+}
+
+function preguntaPrimero(c) {
+  return c.lado === "comprador" && !(c.importa || []).length && !proveedorRespaldo(c);
+}
+
+function mensajeDescubrirCorto(c) {
+  const origen = (c.mercados || [])[0] || "República Dominicana";
+  return [
+    saludo(c) + ". Soy " + yo() + ", intermediario comercial en Puerto Rico.",
+    "",
+    "Busco y verifico exportadores en " + origen + " para compradores de la isla. Antes de " +
+      "ofrecerles nada, quiero saber qué les sirve: ¿qué productos traen de afuera, o les " +
+      "gustaría traer, donde un segundo proveedor les vendría bien?",
+    "",
+    "Con producto y volumen aproximado les consigo cotización de un exportador verificado" +
+      (entraPorSanJuan(c) ? ", con entrada directa a San Juan." : "."),
+  ].join("\n");
+}
+
+function mensajeDescubrirCorreo(c) {
+  const origen = (c.mercados || [])[0] || "República Dominicana";
+  return [
+    saludo(c) + ",",
+    "",
+    "Soy " + yo() + ", intermediario comercial radicado en Puerto Rico. Busco y verifico " +
+      "exportadores en " + origen + " para compradores de la isla: registro fiscal, registro " +
+      "mercantil y registro de exportador ante la aduana, antes de presentar a nadie.",
+    "",
+    "Antes de ofrecerles un producto quiero saber qué les sirve: ¿qué productos traen hoy de " +
+      "afuera, o les gustaría traer, donde un segundo proveedor les vendría bien por precio, " +
+      "volumen o continuidad?",
+    "",
+    "Con el producto y un volumen aproximado les consigo cotización de un exportador " +
+      "verificado" + (entraPorSanJuan(c)
+        ? ". La carga entra directa a San Juan: al ser de origen extranjero no aplica la Jones " +
+          "Act, así que no carga el sobrecosto de la mercancía ruteada por Florida."
+        : "."),
+    "",
+    "Quedo atento,",
+    (estado.perfil || {}).nombre || "",
+    [(estado.perfil || {}).empresa, (estado.perfil || {}).telefono].filter(Boolean).join(" · "),
+  ].join("\n");
 }
 
 function mensajeDe(c, canal) {
@@ -2482,6 +2540,9 @@ function mensajeDe(c, canal) {
   // "¿les interesa?" y pasa a ser una conversación sobre su operación.
   if ((c.importa || []).length) {
     return canal === "correo" ? mensajeYaImportaCorreo(c) : mensajeYaImportaCorto(c);
+  }
+  if (preguntaPrimero(c)) {
+    return canal === "correo" ? mensajeDescubrirCorreo(c) : mensajeDescubrirCorto(c);
   }
   return canal === "correo" ? mensajeCompradorCorreo(c) : mensajeCompradorCorto(c);
 }
@@ -2684,6 +2745,15 @@ function mensajeLinkedIn(c) {
       firma,
     ].filter(Boolean).join("\n");
   }
+  if (preguntaPrimero(c)) {
+    return [hola, "",
+      "Busco y verifico exportadores en " + origen + " para compradores de la isla.",
+      "",
+      "¿Qué productos traen de afuera, o les gustaría traer, donde un segundo proveedor les " +
+      "vendría bien? Con producto y volumen aproximado les consigo cotización.",
+      firma,
+    ].filter(Boolean).join("\n");
+  }
   return [hola, "",
     "Represento exportadores verificados de " + prod0(c) + " en " + origen + ".",
     "",
@@ -2698,8 +2768,11 @@ function mensajeLinkedIn(c) {
    departamento de compras de un distribuidor. Y el canal que conviene
    no sirve si la ficha no tiene ese dato: antes mandaba a un botón
    apagado y ahí se terminaba el día. */
+// waVerificado: true si el número publica wa.me o ya le escribiste por
+// ahí; false si lo probaste y no tiene. Un número de directorio no es un
+// WhatsApp: es una oficina hasta que se demuestre lo contrario.
 function hayDato(c, canal) {
-  if (canal === "whatsapp") return !!telefonoWhatsApp(c.telefono);
+  if (canal === "whatsapp") return !!telefonoWhatsApp(c.telefono) && c.waVerificado !== false;
   if (canal === "correo") return !!(c.email || "").trim();
   return !!(c.linkedin || "").trim();
 }
@@ -2709,6 +2782,9 @@ function canalIdeal(c) {
 }
 
 function canalSugerido(c) {
+  // Un negocio que publica su WhatsApp quiere que le escriban ahí, sea
+  // del lado que sea.
+  if (c.waVerificado === true && telefonoWhatsApp(c.telefono)) return "whatsapp";
   const ideal = canalIdeal(c);
   if (hayDato(c, ideal)) return ideal;
   // Para un comprador, LinkedIn le gana al teléfono aunque el teléfono
@@ -2724,6 +2800,10 @@ function canalSugerido(c) {
 function porqueEseCanal(c) {
   const ideal = canalIdeal(c);
   const sug = canalSugerido(c);
+  if (sug === "whatsapp" && c.waVerificado === true && ideal !== "whatsapp") {
+    return "Este negocio publica su WhatsApp, así que es por donde quiere que le escriban. " +
+      "Usalo antes que el correo.";
+  }
   const base = c.lado === "proveedor"
     ? "Con exportadores y cooperativas de la región, WhatsApp es el canal de trabajo real: el correo se queda sin leer. Mandá el corto y dejá el formal para cuando contesten."
     : "Con un departamento de compras, el correo gana: les deja rastro, se reenvía internamente y se le puede adjuntar la ficha. LinkedIn es para encontrar a la persona cuando no tenés su correo.";
@@ -4152,6 +4232,11 @@ function panelEscribir(c) {
     : (correo ? '<a class="btn enviar" href="' + esc(correo) + '">Abrir el correo</a>'
               : '<span class="btn enviar" aria-disabled="true">Abrir el correo</span>');
 
+  const sinWA = canal === "whatsapp" && wa && c.waVerificado !== true
+    ? '<p>Si WhatsApp te dice que el número no está en WhatsApp: ' +
+      '<button class="btn fantasma chico" data-accion="sin-whatsapp">No tiene WhatsApp</button>' +
+      " y lo paso a otro canal.</p>"
+    : "";
   const aviso = canal === "linkedin"
     ? (perfil
         ? ""
@@ -4203,7 +4288,7 @@ function panelEscribir(c) {
     enDos +
     tarjeta(canal === "linkedin" && paso === 0 ? "después: cuando acepten" : "el mensaje",
       (canal === "correo" ? '<p><strong>Asunto:</strong> ' + esc(asunto) + "</p>" : "") +
-      limite + aviso +
+      limite + aviso + sinWA +
       (canal === "linkedin"
         ? "<p>LinkedIn no deja abrir el chat con el texto ya puesto: copiá y pegá.</p>"
         : "") +
@@ -4680,6 +4765,18 @@ document.addEventListener("click", function (evento) {
       break;
     }
     case "canal": ui.canal = arg; render(); break;
+    case "sin-whatsapp": {
+      const c = contactoActual();
+      if (!c) break;
+      c.waVerificado = false;
+      c.notas = c.notas || [];
+      c.notas.push({ fecha: new Date().toISOString().slice(0, 10),
+        texto: "El " + (c.telefono || "número") + " no tiene WhatsApp." });
+      ui.canal = null;
+      tocar(); render();
+      brindis("Anotado. Te lo paso por " + ({ correo: "correo", linkedin: "LinkedIn" }[canalSugerido(c)] || "otro canal") + ".");
+      break;
+    }
     case "copiar-nota": {
       const c = contactoActual();
       if (c) copiar(notaLinkedIn(c));
@@ -4694,6 +4791,7 @@ document.addEventListener("click", function (evento) {
       const c = contactoActual();
       if (!c) break;
       const por = { correo: "correo", linkedin: "LinkedIn" }[arg] || "WhatsApp";
+      if (arg === "whatsapp") c.waVerificado = true;
       const hoy = new Date().toISOString().slice(0, 10);
       const actual = pasoDe(c);
       c.notas = c.notas || [];

@@ -247,7 +247,8 @@ function grupos() {
   const conFecha = function (c) { return diasPara(c.recontactar); };
   const toca = todos.filter(function (c) { const d = conFecha(c); return d !== null && d <= 0; })
     .sort(function (a, b) { return conFecha(a) - conFecha(b); });
-  const nunca = todos.filter(function (c) { return conFecha(c) === null && (!c.estado || c.estado === "nuevo"); });
+  const nunca = todos.filter(function (c) { return conFecha(c) === null && (!c.estado || c.estado === "nuevo"); })
+    .sort(function (a, b) { return (b.waVerificado === true) - (a.waVerificado === true); });
   const agendado = todos.filter(function (c) { const d = conFecha(c); return d !== null && d > 0; })
     .sort(function (a, b) { return conFecha(a) - conFecha(b); });
   const curso = todos.filter(function (c) { return conFecha(c) === null && c.estado && c.estado !== "nuevo"; });
@@ -313,6 +314,7 @@ function mensajePaso(c, canal) {
   if (paso > 0) return seguimientoDe(c, paso);
   if (canal === "linkedin") return mensajeLinkedIn(c);
   if (c.lado === "comprador" && (c.importa || []).length) return mensajeYaImporta(c);
+  if (preguntaPrimero(c)) return mensajeDescubrir(c, canal);
   return mensajeDe(c, canal);
 }
 
@@ -467,9 +469,52 @@ function asuntoDe(c) {
   return asuntoBase(c);
 }
 function asuntoBase(c) {
-  return c.lado === "proveedor"
-    ? "Consulta de compra: " + prod(c) + " para Puerto Rico"
-    : prod(c) + " de " + ((c.mercados || [])[0] || "origen caribeño") + ", entrega directa a San Juan";
+  if (c.lado === "proveedor") return "Consulta de compra: " + prod(c) + " para Puerto Rico";
+  if (preguntaPrimero(c)) {
+    return "Proveedores verificados en " + ((c.mercados || [])[0] || "República Dominicana") +
+      " para " + (c.nombre || "su empresa");
+  }
+  return prod(c) + " de " + ((c.mercados || [])[0] || "origen caribeño") +
+    (entraPorSanJuan(c) ? ", entrega directa a San Juan" : "");
+}
+
+// Si en el libro no hay un proveedor de eso que ya contestó, ofrecerle
+// "exportadores verificados de frutas" es prometer lo que no tenés.
+// Se pregunta primero qué le sirve.
+const RESPONDIO = ["respondio", "verificado", "activo"];
+const RELLENO = ["de", "del", "la", "las", "los", "en", "y", "para", "grano", "premium",
+  "fresco", "frescos", "organico", "alimentos", "productos"];
+function palabrasProducto(lista) {
+  return (lista || []).join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3 && RELLENO.indexOf(w) < 0; })
+    .map(function (w) { return w.replace(/(es|s)$/, ""); });
+}
+function proveedorRespaldo(c) {
+  const quiero = palabrasProducto(c.productos);
+  return (estado.contactos || []).find(function (p) {
+    if (p.lado !== "proveedor" || RESPONDIO.indexOf(p.estado) < 0) return false;
+    const tiene = palabrasProducto(p.productos);
+    return tiene.some(function (w) { return quiero.indexOf(w) >= 0; });
+  }) || null;
+}
+function preguntaPrimero(c) {
+  return c.lado === "comprador" && !(c.importa || []).length && !proveedorRespaldo(c);
+}
+
+function mensajeDescubrir(c, canal) {
+  const origen = (c.mercados || [])[0] || "República Dominicana";
+  const firma = [(estado.perfil || {}).nombre, [(estado.perfil || {}).empresa,
+    (estado.perfil || {}).telefono].filter(Boolean).join(" · ")].filter(Boolean).join("\n");
+  const cuerpo = [
+    saludo(c) + ". Soy " + yo() + ", intermediario comercial en Puerto Rico.", "",
+    "Busco y verifico exportadores en " + origen + " para compradores de la isla. Antes de " +
+      "ofrecerles nada, quiero saber qué les sirve: ¿qué productos traen de afuera, o les " +
+      "gustaría traer, donde un segundo proveedor les vendría bien?", "",
+    "Con producto y volumen aproximado les consigo cotización de un exportador verificado" +
+      (entraPorSanJuan(c) ? ", con entrada directa a San Juan." : "."),
+  ];
+  if (canal === "correo") cuerpo.push("", "Quedo atento,", firma);
+  return cuerpo.join("\n");
 }
 // El argumento de la Jones Act vale sólo si la carga entra por la isla:
 // a un distribuidor de Massachusetts lo deja a uno como que no miró.
@@ -573,6 +618,13 @@ function mensajeLinkedIn(c) {
       "¿Les mando ficha técnica y precio indicativo?", tel,
     ].filter(Boolean).join("\n");
   }
+  if (preguntaPrimero(c)) {
+    return [hola, "",
+      "Busco y verifico exportadores en " + origen + " para compradores de la isla.", "",
+      "¿Qué productos traen de afuera, o les gustaría traer, donde un segundo proveedor les " +
+      "vendría bien? Con producto y volumen aproximado les consigo cotización.", tel,
+    ].filter(Boolean).join("\n");
+  }
   return [hola, "",
     "Represento exportadores verificados de " + prod(c) + " en " + origen + ".", "",
     ventajaDeOrigen(c, true), "",
@@ -581,13 +633,16 @@ function mensajeLinkedIn(c) {
 }
 
 // El canal que conviene no sirve si la ficha no tiene ese dato.
+// Un número de directorio no es un WhatsApp: es una oficina hasta que
+// se demuestre lo contrario. waVerificado lo dice.
 function hayDato(c, canal) {
-  if (canal === "whatsapp") return !!telefonoWhatsApp(c.telefono);
+  if (canal === "whatsapp") return !!telefonoWhatsApp(c.telefono) && c.waVerificado !== false;
   if (canal === "correo") return !!(c.email || "").trim();
   return !!(c.linkedin || "").trim();
 }
 function canalIdeal(c) { return c.lado === "proveedor" ? "whatsapp" : "correo"; }
 function canalSugerido(c) {
+  if (c.waVerificado === true && telefonoWhatsApp(c.telefono)) return "whatsapp";
   const ideal = canalIdeal(c);
   if (hayDato(c, ideal)) return ideal;
   // Para un comprador, LinkedIn le gana al teléfono aunque el teléfono
@@ -602,6 +657,9 @@ function porqueEseCanal(c) {
     ? "Con exportadores y cooperativas, WhatsApp es el canal real. El correo se queda sin leer."
     : "Con un departamento de compras gana el correo: deja rastro y se reenvía internamente.";
   const sug = canalSugerido(c);
+  if (sug === "whatsapp" && c.waVerificado === true && canalIdeal(c) !== "whatsapp") {
+    return "Este negocio publica su WhatsApp: es por donde quiere que le escriban.";
+  }
   if (sug === canalIdeal(c)) return base;
   if (c.lado === "comprador" && sug === "linkedin") {
     return base + (hayDato(c, "whatsapp")
@@ -738,6 +796,7 @@ function vistaLista() {
           (a ? '<span class="chip ' + a.nivel + '">' + esc(a.texto) + "</span>" : "") +
           '<span class="chip ' + (puede ? "verde" : "apagado") + '">' +
             { whatsapp: "WhatsApp", correo: "Correo", linkedin: "LinkedIn" }[canal] +
+            (canal === "whatsapp" && c.waVerificado === true ? " ✓" : "") +
             (puede ? "" : " · falta dato") + "</span>" +
           "</span></button>";
       }).join("");
@@ -753,7 +812,7 @@ function vistaMensaje() {
   const texto = ui.borrador !== null && ui.borrador !== undefined ? ui.borrador : mensajePaso(c, canal);
   const wa = enlaceWhatsApp(c, texto);
   const correo = enlaceCorreo(c, asuntoDe(c), texto);
-  const puedeWA = !!telefonoWhatsApp(c.telefono);
+  const puedeWA = hayDato(c, "whatsapp");
   const puedeCorreo = !!(c.email || "").trim();
 
   const perfil = perfilLinkedIn(c);
@@ -782,7 +841,7 @@ function vistaMensaje() {
     '<div class="cuerpo"><div class="seccion">' +
     '<div class="canales tres">' +
     '<button class="canal" data-accion="canal:whatsapp" aria-pressed="' + (canal === "whatsapp") + '">WhatsApp' +
-      (puedeWA ? "" : '<span class="falta">sin teléfono</span>') + "</button>" +
+      (puedeWA ? "" : '<span class="falta">' + (c.waVerificado === false ? "no tiene" : "sin teléfono") + "</span>") + "</button>" +
     '<button class="canal" data-accion="canal:correo" aria-pressed="' + (canal === "correo") + '">Correo' +
       (puedeCorreo ? "" : '<span class="falta">sin correo</span>') + "</button>" +
     '<button class="canal" data-accion="canal:linkedin" aria-pressed="' + (canal === "linkedin") + '">LinkedIn' +
@@ -797,6 +856,9 @@ function vistaMensaje() {
         '<button class="btn" data-accion="copiar-nota">Copiar la invitación</button></div>'
       : "") +
     '<p class="porque">' + esc(porqueEseCanal(c)) + "</p>" +
+    (canal === "whatsapp" && puedeWA && c.waVerificado !== true
+      ? '<button class="btn" data-accion="sin-whatsapp">¿WhatsApp dice que no existe? Tocá acá</button>'
+      : "") +
     '<div class="medidor"><span class="etiqueta">el mensaje · editalo si querés</span>' +
     '<span class="largo' + (canal === "whatsapp" && texto.length > 700 ? " pasado" : "") + '" id="largo">' +
       texto.length + "</span></div>" +
@@ -865,6 +927,19 @@ document.addEventListener("click", function (evento) {
     case "volver": ui.abierto = null; ui.borrador = null; render(); break;
     case "canal": ui.canal = arg; ui.borrador = null; render(); break;
     case "restaurar": ui.borrador = null; render(); break;
+    case "sin-whatsapp": {
+      const c = abierto();
+      if (!c) break;
+      c.waVerificado = false;
+      c.notas = c.notas || [];
+      c.notas.push({ fecha: new Date().toISOString().slice(0, 10),
+        texto: "El " + (c.telefono || "número") + " no tiene WhatsApp." });
+      ui.canal = null; ui.borrador = null;
+      tocar(); render(); guardar();
+      brindis("Anotado. Te lo paso por " +
+        ({ correo: "correo", linkedin: "LinkedIn" }[canalSugerido(c)] || "otro canal") + ".");
+      break;
+    }
     case "copiar-nota": {
       const c = abierto();
       if (c) copiar(notaLinkedIn(c));
@@ -898,6 +973,7 @@ document.addEventListener("click", function (evento) {
       const actual = pasoDe(c);
       c.notas = c.notas || [];
       const por = { correo: "correo", linkedin: "LinkedIn" }[canal] || "WhatsApp";
+      if (canal === "whatsapp") c.waVerificado = true;
       c.notas.push({ fecha: hoy, texto: SECUENCIA[actual].rotulo + ", por " + por + "." });
       if (!c.estado || c.estado === "nuevo") c.estado = "contactado";
       c.ultimoContacto = hoy;

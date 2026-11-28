@@ -461,6 +461,834 @@
       ],
       "recontactar": "",
       "creado": "2026-11-21"
+    },
+    {
+      "id": "c-almacen-sotomayor-1",
+      "lado": "comprador",
+      "nombre": "Almacén Sotomayor Cash & Carry",
+      "pais": "Puerto Rico",
+      "ciudad": "Oeste de Puerto Rico",
+      "persona": "",
+      "cargo": "",
+      "email": "",
+      "telefono": "787-384-2984",
+      "web": "almacensotomayor.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "enlatados",
+        "carnes",
+        "mariscos"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "República Dominicana"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Cash & carry mayorista con más de 40 años en la región oeste: carnes, mariscos y enlatados. WhatsApp COMPROBADO: lo publican ellos mismos en su sitio con enlace wa.me. Otro teléfono: 787-868-6305. Por lo que vende, lo que le podés acercar de RD son enlatados y conservas más que fruta fresca. Fuente: almacensotomayor.com"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "waVerificado": true,
+      "origen": "buscador"
+    },
+    {
+      "id": "c-hl-hernandez-1",
+      "lado": "comprador",
+      "nombre": "HL Hernández Distributors",
+      "pais": "Puerto Rico",
+      "ciudad": "",
+      "persona": "",
+      "cargo": "",
+      "email": "hlhernandez_1@hotmail.com",
+      "telefono": "787-236-4144",
+      "web": "hlhernandezdistributors.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "frutas",
+        "vegetales",
+        "carbón vegetal"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "República Dominicana"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Mayorista de frutas, vegetales y carbón vegetal; le vende a restaurantes, hospitales, supermercados y frigoríficos. El 787-236-4144 aparece como CELULAR en su página de contacto: casi seguro tiene WhatsApp, sin comprobar. Oficina: 787-746-2636, 787-286-6637, 787-745-0477. Fuente: hlhernandezdistributors.com/contactanos"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "buscador"
+    },
+    {
+      "id": "c-oscar-cash-carry-1",
+      "lado": "comprador",
+      "nombre": "Oscar Super Cash & Carry",
+      "pais": "Puerto Rico",
+      "ciudad": "Caguas",
+      "persona": "",
+      "cargo": "",
+      "email": "rleon@oscarcc.com",
+      "telefono": "787-743-9191",
+      "web": "oscarcc.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "abarrotes",
+        "enlatados",
+        "carnes"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "República Dominicana"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Mayorista de Caguas que además exporta abarrotes al Caribe. LA PUERTA MÁS ABIERTA DE LA LISTA: en su propia presentación dicen que siempre buscan ampliar su línea de productos y piden a quien quiera venderles que escriba a rleon@oscarcc.com o mcarro@oscarcc.com. Es una invitación, no un correo en frío. Fuente: oscarcc.com (presentación 'Quality Meats', 2024)"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "buscador"
+    },
+    {
+      "id": "c-drouyn-1",
+      "lado": "comprador",
+      "nombre": "Drouyn & Co.",
+      "pais": "Puerto Rico",
+      "ciudad": "Guaynabo",
+      "persona": "",
+      "cargo": "",
+      "email": "orders@drouyn.com",
+      "telefono": "787-765-6643",
+      "web": "drouyn.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "frutas",
+        "vegetales",
+        "jugos"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "República Dominicana"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Importa y distribuye frutas, vegetales y especialidades desde 1995, para restaurantes, hoteles y detallistas. Rexco Industrial Park, Carr. 165, Guaynabo. Instagram @drouynandco: el mensaje directo ahí es otro canal. Fuente: drouyn.com/about y /contact"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "buscador"
+    },
+    {
+      "id": "c-prico-produce-1",
+      "lado": "comprador",
+      "nombre": "Prico Produce",
+      "pais": "Puerto Rico",
+      "ciudad": "",
+      "persona": "",
+      "cargo": "",
+      "email": "ventas@pricoproduce.com",
+      "telefono": "787-778-4204",
+      "web": "pricoproduce.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "frutas",
+        "vegetales"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "República Dominicana"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Distribuidor de frutas, vegetales y productos frescos para food service (restaurantes, hoteles, cafeterías) y para supermercados. El correo es el de su departamento de ventas. Fuente: pricoproduce.com/food-service"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "buscador"
+    },
+    {
+      "id": "c-hill-brothers-1",
+      "lado": "comprador",
+      "nombre": "Empacadora Hill Brothers",
+      "pais": "Puerto Rico",
+      "ciudad": "Trujillo Alto",
+      "persona": "",
+      "cargo": "",
+      "email": "",
+      "telefono": "787-761-1576",
+      "web": "hillbrotherspr.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "frutas",
+        "vegetales",
+        "papas",
+        "cebollas"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "República Dominicana"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "De los distribuidores más grandes de frutas y vegetales de Puerto Rico; empezó en 1962 con papas y cebollas. Carr. 876 km 2.3, Trujillo Alto. Sin correo público y el teléfono es la central: a compras se llega por LinkedIn. Fuente: hillbrotherspr.com"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "buscador"
+    },
+    {
+      "id": "c-del-este-trading-1",
+      "lado": "comprador",
+      "nombre": "Del Este Trading",
+      "pais": "Puerto Rico",
+      "ciudad": "",
+      "persona": "",
+      "cargo": "",
+      "email": "sales@detpr.com",
+      "telefono": "787-719-7032",
+      "web": "detpr.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "abarrotes",
+        "alimentos al por mayor"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "República Dominicana"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Distribución al por mayor en Puerto Rico y el Caribe. Otro teléfono: 787-733-2093. Fuente: detpr.com"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "buscador"
+    },
+    {
+      "id": "c-provimi-1",
+      "lado": "comprador",
+      "nombre": "Provimi Puerto Rico",
+      "pais": "Puerto Rico",
+      "ciudad": "Vega Baja",
+      "persona": "",
+      "cargo": "",
+      "email": "info@provimipr.com",
+      "telefono": "787-858-1921",
+      "web": "provimipr.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "alimentos",
+        "marcas importadas"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "República Dominicana"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Distribuidor de alimentos. Piden escribir a info@ para consultas de distribución de marcas y productos. Fuente: provimipr.com"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "buscador"
+    },
+    {
+      "id": "p-geminis-export-1",
+      "lado": "proveedor",
+      "nombre": "Geminis Export SRL",
+      "pais": "República Dominicana",
+      "ciudad": "La Vega",
+      "persona": "",
+      "cargo": "",
+      "email": "Geminisexport01@gmail.com",
+      "telefono": "849-884-8744",
+      "web": "geminisexport.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "aguacate",
+        "frutas frescas",
+        "vegetales frescos"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "25 años exportando frutas y vegetales frescos del Cibao a EEUU, Europa, Reino Unido y Canadá. WhatsApp COMPROBADO: publican el 849-884-8744 como WhatsApp y dicen estar disponibles para hablar de disponibilidad, precios FOB y calendarios de envío. Oficina: 809-203-1432. Carretera Sabaneta km 7. Fuente: geminisexport.com"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "waVerificado": true,
+      "origen": "buscador"
+    },
+    {
+      "id": "p-exp-group-1",
+      "lado": "proveedor",
+      "nombre": "Exportadora Serafino (EXP Group, marca Rosita)",
+      "pais": "República Dominicana",
+      "ciudad": "Santiago de los Caballeros",
+      "persona": "",
+      "cargo": "",
+      "email": "denis@expgroup.us",
+      "telefono": "551-689-3029",
+      "web": "expgroup.us",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "plátanos",
+        "yautía",
+        "aguacate",
+        "apio",
+        "batata",
+        "malanga",
+        "coco",
+        "víveres",
+        "frutas"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Exporta desde 1966 con fincas propias y YA MANDA A PUERTO RICO, además de Nueva York, Miami y Canadá: conoce tu corredor, así que no es de los que necesitan canal. Sirve como referencia de precio y como plan B. El celular publicado es de EEUU (551). Fuente: expgroup.us/es/exportadora-serafino"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "buscador"
+    },
+    {
+      "id": "p-eurofresh-1",
+      "lado": "proveedor",
+      "nombre": "Eurofresh Dominicana SRL",
+      "pais": "República Dominicana",
+      "ciudad": "Baní, Peravia",
+      "persona": "",
+      "cargo": "",
+      "email": "youniss.benazzouz@eurofresh.net",
+      "telefono": "829-748-9567",
+      "web": "eurofresh.net",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "aguacate",
+        "mango",
+        "frutas tropicales"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Aguacate y mango, desde Baní. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-agrinegocios-ortiz-1",
+      "lado": "proveedor",
+      "nombre": "Agrinegocios Ortiz SRL",
+      "pais": "República Dominicana",
+      "ciudad": "La Vega",
+      "persona": "",
+      "cargo": "",
+      "email": "ortizaman1@gmail.com",
+      "telefono": "829-912-4838",
+      "web": "agrinegociosortiz.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "aguacate",
+        "plátano macho",
+        "batata",
+        "malanga",
+        "jengibre",
+        "piña",
+        "limón",
+        "frutas",
+        "vegetales"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Aguacate, tomate, piña, limón, batata, malanga, jengibre, sandía y plátano macho. Segundo número en el directorio: 809-277-0503. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-bet-el-1",
+      "lado": "proveedor",
+      "nombre": "Exportadora Bet-El SRL",
+      "pais": "República Dominicana",
+      "ciudad": "Moca, Espaillat",
+      "persona": "",
+      "cargo": "",
+      "email": "exportadorabetel@gmail.com",
+      "telefono": "829-259-4439",
+      "web": "",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "ajíes",
+        "vegetales orientales",
+        "coco seco",
+        "frutas tropicales"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Ajíes, vegetales orientales, coco seco y productos tropicales. Instagram: exportadorabetel. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-tropigrown-1",
+      "lado": "proveedor",
+      "nombre": "Tropigrown",
+      "pais": "República Dominicana",
+      "ciudad": "San Cristóbal",
+      "persona": "",
+      "cargo": "",
+      "email": "info@tropigrown.com",
+      "telefono": "809-228-8642",
+      "web": "tropigrown.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "aguacate",
+        "mango",
+        "coco seco",
+        "naranja agria",
+        "panapén",
+        "piña",
+        "frutas",
+        "vegetales orientales"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Exporta, refrigera y almacena frutas y vegetales: aguacate, naranja agria, coco seco, mango, guayaba, panapén, piña, vegetales orientales. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-billini-1",
+      "lado": "proveedor",
+      "nombre": "Billini Agroexport",
+      "pais": "República Dominicana",
+      "ciudad": "Santo Domingo",
+      "persona": "",
+      "cargo": "",
+      "email": "r.billini@billiniagroexport.com",
+      "telefono": "809-964-0470",
+      "web": "billiniagroexport.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "aguacate",
+        "mango",
+        "lechosa",
+        "berenjena",
+        "pimientos",
+        "limón",
+        "frutas",
+        "vegetales"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Lechosa tainung, aguacate, berenjena, calabacín, limón, mango y pimientos rojos. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-frugaia-1",
+      "lado": "proveedor",
+      "nombre": "Frugaia SRL",
+      "pais": "República Dominicana",
+      "ciudad": "Distrito Nacional",
+      "persona": "",
+      "cargo": "",
+      "email": "info@frugaia.com",
+      "telefono": "809-754-6666",
+      "web": "frugaia.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "piña",
+        "aguacate",
+        "mango",
+        "pitahaya",
+        "frutas"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Frutas frescas premium: piñas, aguacates, mangos, pitahayas. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-montechico-1",
+      "lado": "proveedor",
+      "nombre": "Montechico Farms",
+      "pais": "República Dominicana",
+      "ciudad": "La Vega",
+      "persona": "",
+      "cargo": "",
+      "email": "alejandro@montechico.com.do",
+      "telefono": "809-365-1327",
+      "web": "",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "ajíes",
+        "tomate",
+        "frutas tropicales",
+        "vegetales"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Ajíes, tomates, frutas tropicales y vegetales. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-gomiagro-1",
+      "lado": "proveedor",
+      "nombre": "Gomiagro SRL",
+      "pais": "República Dominicana",
+      "ciudad": "Santo Domingo",
+      "persona": "",
+      "cargo": "",
+      "email": "gomiagro@gmail.com",
+      "telefono": "809-363-9583",
+      "web": "gomiagro.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "víveres",
+        "raíces y tubérculos",
+        "vegetales"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Vegetales frescos y pelados, cortados y empacados al vacío; raíces y tubérculos. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-honey-banana-1",
+      "lado": "proveedor",
+      "nombre": "Honey Banana Fresh SRL",
+      "pais": "República Dominicana",
+      "ciudad": "",
+      "persona": "",
+      "cargo": "",
+      "email": "exportacionhoneybananafresh@gmail.com",
+      "telefono": "809-572-3791",
+      "web": "",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "banano",
+        "aguacate",
+        "piña",
+        "pimientos",
+        "frutas"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Bananas, aguacates, piña y pimientos. Otro correo: info@honeybananafresh.com. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
+    },
+    {
+      "id": "p-tranding-produce-1",
+      "lado": "proveedor",
+      "nombre": "Tranding Produce",
+      "pais": "República Dominicana",
+      "ciudad": "La Vega",
+      "persona": "",
+      "cargo": "",
+      "email": "samael.diaz@trandingproduce.com",
+      "telefono": "809-849-5757",
+      "web": "trandingproduce.com",
+      "linkedin": "",
+      "fiscal": "",
+      "productos": [
+        "frutas",
+        "vegetales",
+        "legumbres frescas"
+      ],
+      "volumen": 0,
+      "unidad": "t",
+      "certificaciones": [],
+      "incoterms": [],
+      "pagos": [],
+      "mercados": [
+        "Puerto Rico"
+      ],
+      "mandato": "",
+      "mandatoVence": "",
+      "verif": {},
+      "estado": "nuevo",
+      "notas": [
+        {
+          "fecha": "2026-11-28",
+          "texto": "Frutas, vegetales y legumbres frescas. Del Directorio de Exportadores 2025 de ProDominicana. Fuente: prodominicana.gob.do, Directorio de Exportadores 2025"
+        }
+      ],
+      "recontactar": "",
+      "creado": "2026-11-28",
+      "origen": "embajada"
     }
   ]
 }

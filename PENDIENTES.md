@@ -99,6 +99,13 @@ marca `[x]`. Lo de **Para Jonathan** solo lo puede hacer él.
       Food, que está en Massachusetts, lo dejaba a uno como que no miró a quién
       le escribe), y un comprador del que sólo tenés la central ahora va a
       LinkedIn en vez de a un WhatsApp contra una centralita.
+- [x] Corredor de frutas y víveres (28 nov 2026): los números de los exportadores de
+      cacao eran oficinas sacadas de directorios y no tenían WhatsApp. Se sumaron 8
+      compradores de Puerto Rico y 12 exportadores dominicanos de frutas y vegetales,
+      cada uno con su fuente; 2 con WhatsApp comprobado porque lo publican ellos.
+      La app ahora distingue un WhatsApp comprobado de un número de directorio, lo
+      descarta con un toque si no existe, y a un comprador sin proveedor que haya
+      contestado le pregunta qué le sirve en vez de ofrecerle lo que no tenés.
 - [ ] Revisar cada tanto que las cifras de los planes sigan vigentes. La fecha
       de MIDA ya cambió una vez (de junio a agosto de 2027).
 - [ ] Antes de publicar `bolsillo.html` o `index.html` desde el repo: leer el

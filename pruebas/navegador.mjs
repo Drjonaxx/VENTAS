@@ -927,6 +927,10 @@ await caso("el teléfono también manda por LinkedIn", "/bolsillo.html", async (
 await caso("la Jones Act sólo se menciona si la carga entra por San Juan", "/index.html", async (p) => {
   const r = await p.evaluate(() => {
     estado.perfil = { nombre: "Jonathan", empresa: "JRN Sourcing" };
+    // Con un proveedor que ya contestó sale el mensaje de oferta, que es
+    // donde vive el argumento del origen.
+    estado.contactos = [{ id: "p-1", lado: "proveedor", nombre: "RIZEK", estado: "respondio",
+      productos: ["cacao en grano"] }];
     const base = { lado: "comprador", productos: ["cacao en grano"], mercados: ["República Dominicana"] };
     const isla = { ...base, nombre: "MALGOR & CO.", pais: "Puerto Rico", ciudad: "Cataño" };
     const conti = { ...base, nombre: "LATINO FOOD DISTRIBUTORS", pais: "Estados Unidos",
@@ -964,6 +968,81 @@ await caso("un comprador con sólo la central va a LinkedIn, no a WhatsApp", "/i
   igual(r.canal, "linkedin", "con sólo la central, el camino es LinkedIn");
   if (!/central/.test(r.porque)) throw new Error("no explica que ese número es la central");
   if (!/LinkedIn/.test(r.porque)) throw new Error("no dice qué hacer en su lugar");
+});
+
+await caso("sin proveedor que haya contestado, al comprador se le pregunta en vez de ofrecerle", "/index.html", async (p) => {
+  const r = await p.evaluate(() => {
+    estado.perfil = { nombre: "Jonathan", empresa: "JRN Sourcing" };
+    const comp = { id: "c-1", lado: "comprador", nombre: "PRICO PRODUCE", pais: "Puerto Rico",
+      productos: ["frutas", "vegetales"], mercados: ["República Dominicana"] };
+    estado.contactos = [comp,
+      { id: "p-1", lado: "proveedor", nombre: "RIZEK", estado: "respondio", productos: ["cacao en grano"] },
+      { id: "p-2", lado: "proveedor", nombre: "FRUTAS RD", estado: "nuevo", productos: ["frutas tropicales"] }];
+    const sin = { wa: mensajeDe(comp, "whatsapp"), correo: mensajeDe(comp, "correo"),
+      li: mensajeDe(comp, "linkedin"), asunto: asuntoDe(comp) };
+    estado.contactos[2].estado = "respondio";
+    const con = { wa: mensajeDe(comp, "whatsapp"), asunto: asuntoDe(comp) };
+    return { sin, con };
+  });
+  for (const [k, v] of Object.entries({ wa: r.sin.wa, correo: r.sin.correo, li: r.sin.li })) {
+    if (/Represento exportadores/.test(v)) throw new Error("promete exportadores que no tiene, en " + k + ": " + v);
+    if (!/qué productos traen/i.test(v)) throw new Error("no pregunta qué le sirve, en " + k);
+  }
+  if (!/Proveedores verificados/.test(r.sin.asunto)) throw new Error("el asunto sigue ofreciendo: " + r.sin.asunto);
+  if (!/Represento exportadores/.test(r.con.wa)) throw new Error("con un proveedor de frutas que contestó, debería ofrecer");
+  if (/qué productos traen/.test(r.con.wa)) throw new Error("con respaldo no hace falta preguntar");
+});
+
+await caso("un WhatsApp publicado gana, y uno que no existe se descarta", "/index.html", async (p) => {
+  const r = await p.evaluate(() => {
+    const pub = { lado: "comprador", nombre: "ALMACEN SOTOMAYOR", pais: "Puerto Rico",
+      telefono: "787-384-2984", email: "x@y.com", waVerificado: true, productos: ["enlatados"] };
+    const muerto = { lado: "proveedor", nombre: "RIZEK", telefono: "809-530-9400",
+      email: "info@rizekcacao.com", waVerificado: false, productos: ["cacao"] };
+    const desconocido = { ...muerto, waVerificado: undefined };
+    return {
+      pub: canalSugerido(pub), pubPorque: porqueEseCanal(pub),
+      muerto: canalSugerido(muerto), muertoDato: hayDato(muerto, "whatsapp"),
+      desconocido: canalSugerido(desconocido),
+    };
+  });
+  igual(r.pub, "whatsapp", "un comprador que publica WhatsApp va por WhatsApp aunque tenga correo");
+  if (!/publica su WhatsApp/.test(r.pubPorque)) throw new Error("no explica por qué WhatsApp: " + r.pubPorque);
+  igual(r.muerto, "correo", "un número sin WhatsApp pasa al correo");
+  igual(r.muertoDato, false, "un número descartado no cuenta como dato de WhatsApp");
+  igual(r.desconocido, "whatsapp", "sin comprobar, al proveedor se le prueba por WhatsApp");
+});
+
+await caso("el teléfono descarta un número sin WhatsApp con un toque", "/bolsillo.html", async (p) => {
+  const r = await p.evaluate(() => {
+    estado.perfil = { nombre: "Jonathan", empresa: "JRN Sourcing" };
+    const c = { id: "p-1", lado: "proveedor", nombre: "RIZEK", telefono: "809-530-9400",
+      email: "info@rizekcacao.com", productos: ["cacao"], notas: [], estado: "nuevo" };
+    const v = { id: "c-1", lado: "comprador", nombre: "SOTOMAYOR", telefono: "787-384-2984",
+      waVerificado: true, productos: ["enlatados"], notas: [], estado: "nuevo" };
+    estado.contactos = [c, v];
+    const orden = grupos().find((g) => g[0] === "Sin contactar")[1].map((x) => x.id);
+    ui.abierto = "p-1"; ui.canal = null; render();
+    const boton = document.querySelector('[data-accion="sin-whatsapp"]');
+    if (!boton) return { sinBoton: true };
+    boton.click();
+    const tras = { wa: c.waVerificado, canal: canalSugerido(c), nota: (c.notas[0] || {}).texto };
+    // y mandar por WhatsApp lo da por comprobado
+    const otro = { id: "p-2", lado: "proveedor", nombre: "ROIG", telefono: "809-588-2788",
+      productos: ["cacao"], notas: [], estado: "nuevo" };
+    estado.contactos.push(otro);
+    ui.abierto = "p-2"; ui.canal = "whatsapp"; render();
+    document.querySelector('[data-accion="ya"]').click();
+    const chip = (() => { ui.abierto = null; render(); return document.body.innerText; })();
+    return { orden, tras, comprobado: otro.waVerificado, chip };
+  });
+  if (r.sinBoton) throw new Error("no aparece el botón para descartar el WhatsApp");
+  igual(r.orden[0], "c-1", "el WhatsApp comprobado va primero entre los sin contactar");
+  igual(r.tras.wa, false, "queda marcado sin WhatsApp");
+  igual(r.tras.canal, "correo", "pasa al correo");
+  if (!/no tiene WhatsApp/.test(r.tras.nota)) throw new Error("no lo anota en la bitácora");
+  igual(r.comprobado, true, "mandar por WhatsApp lo comprueba");
+  if (!/whatsapp ✓/i.test(r.chip)) throw new Error("la lista no marca el WhatsApp comprobado");
 });
 
 for (const plan of ["primer-comprador", "corredor-sd-sju", "anatomia-de-un-trato"]) {
