@@ -438,7 +438,7 @@ function mensajeDe(c, canal) {
       "Represento exportadores verificados de " + prod(c) + " en " + destino +
         (certs ? ", con " + certs : "") + ".",
       vol(c) ? "Volumen disponible: " + vol(c) + "." : "", "",
-      "Entrada directa a San Juan, sin pasar por Miami, así que el flete no carga el sobrecosto de cabotaje.", "",
+      ventajaDeOrigen(c, false), "",
       "¿Les interesa recibir la ficha técnica y coordinar una muestra?",
     ].filter(function (l) { return l !== ""; }).join("\n");
   }
@@ -450,8 +450,7 @@ function mensajeDe(c, canal) {
     "· Producto: " + prod(c) + (certs ? " (" + certs + ")" : ""),
     vol(c) ? "· Volumen disponible: " + vol(c) : "· Volumen: a confirmar según su necesidad",
     "· Origen: " + destino + ", con trazabilidad hasta el productor",
-    "· Entrega: directa a San Juan. Al ser carga de origen extranjero no aplica la Jones Act, " +
-      "así que no carga el sobrecosto de la mercancía ruteada por Florida.",
+    "· " + ventajaDeOrigen(c, true),
     "· Documentación: certificado fitosanitario, certificado de origen y análisis de laboratorio", "",
     "A los exportadores con los que trabajo los verifico yo antes de presentarlos: registro " +
       "fiscal, registro mercantil y registro de exportador ante la aduana.", "",
@@ -472,6 +471,27 @@ function asuntoBase(c) {
     ? "Consulta de compra: " + prod(c) + " para Puerto Rico"
     : prod(c) + " de " + ((c.mercados || [])[0] || "origen caribeño") + ", entrega directa a San Juan";
 }
+// El argumento de la Jones Act vale sólo si la carga entra por la isla:
+// a un distribuidor de Massachusetts lo deja a uno como que no miró.
+function entraPorSanJuan(c) {
+  const donde = [(c || {}).pais, (c || {}).ciudad].filter(Boolean).join(" ")
+    .toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  if (!donde.trim()) return true;
+  return /puerto rico|san juan/.test(donde);
+}
+
+function ventajaDeOrigen(c, largo) {
+  if (entraPorSanJuan(c)) {
+    return largo
+      ? "Entrega: directa a San Juan. Al ser carga de origen extranjero no aplica la Jones Act, " +
+        "así que no carga el sobrecosto de la mercancía ruteada por Florida."
+      : "Entrada directa a San Juan, sin pasar por Miami, así que el flete no carga el sobrecosto de cabotaje.";
+  }
+  return largo
+    ? "Origen: caribeño, con tránsito corto, embarques frecuentes y trazabilidad hasta el productor."
+    : "Origen caribeño, tránsito corto y trazabilidad hasta el productor.";
+}
+
 const LIMITE_NOTA = 300;
 
 function perfilLinkedIn(c) {
@@ -517,12 +537,15 @@ function notaLinkedIn(c) {
     return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
       "Vi que " + (c.nombre || "su empresa") + " importa " + (x.producto || prod(c)) +
       (x.contraparte ? " de " + x.contraparte : "") + ".",
-      "Trabajo con exportadores verificados de ese corredor, con entrada directa a San Juan.",
+      "Trabajo con exportadores verificados de ese corredor" +
+      (entraPorSanJuan(c) ? ", con entrada directa a San Juan." : "."),
       "Me gustaría conectar."].join(" "));
   }
   return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
-    "Conecto exportadores verificados del Caribe con distribuidores de la isla, con entrada " +
-    "directa a San Juan. Me gustaría conectar con quien lleva las compras en " +
+    "Conecto exportadores verificados del Caribe con " +
+    (entraPorSanJuan(c) ? "distribuidores de la isla, con entrada directa a San Juan."
+                        : "distribuidores de Estados Unidos.") +
+    " Me gustaría conectar con quien lleva las compras en " +
     (c.nombre || "su empresa") + "."].join(" "));
 }
 
@@ -552,8 +575,7 @@ function mensajeLinkedIn(c) {
   }
   return [hola, "",
     "Represento exportadores verificados de " + prod(c) + " en " + origen + ".", "",
-    "Entrega directa a San Juan: al ser carga de origen extranjero no aplica la Jones Act, " +
-    "así que el flete no carga el sobrecosto de la mercancía ruteada por Florida.", "",
+    ventajaDeOrigen(c, true), "",
     "¿Vale la pena que les mande la ficha técnica?", tel,
   ].filter(Boolean).join("\n");
 }
@@ -568,8 +590,11 @@ function canalIdeal(c) { return c.lado === "proveedor" ? "whatsapp" : "correo"; 
 function canalSugerido(c) {
   const ideal = canalIdeal(c);
   if (hayDato(c, ideal)) return ideal;
-  const resto = c.lado === "proveedor" ? ["correo", "linkedin"] : ["linkedin", "whatsapp"];
+  // Para un comprador, LinkedIn le gana al teléfono aunque el teléfono
+  // esté cargado: ese número es la central, no el buzón de compras.
+  const resto = c.lado === "proveedor" ? ["correo", "linkedin"] : ["linkedin"];
   for (const alt of resto) if (hayDato(c, alt)) return alt;
+  if (c.lado === "comprador") return "linkedin";
   return ideal;
 }
 function porqueEseCanal(c) {
@@ -578,6 +603,12 @@ function porqueEseCanal(c) {
     : "Con un departamento de compras gana el correo: deja rastro y se reenvía internamente.";
   const sug = canalSugerido(c);
   if (sug === canalIdeal(c)) return base;
+  if (c.lado === "comprador" && sug === "linkedin") {
+    return base + (hayDato(c, "whatsapp")
+      ? " Acá el único número es la central, que no es un buzón de compras."
+      : " Acá no tenés correo.") +
+      " Buscá en LinkedIn quién lleva las compras y guardá su perfil.";
+  }
   const nombre = { whatsapp: "WhatsApp", correo: "el correo", linkedin: "LinkedIn" };
   return base + " Te lo paso por " + nombre[sug] + ": la ficha no tiene " +
     (canalIdeal(c) === "whatsapp" ? "teléfono" : "correo") + ".";

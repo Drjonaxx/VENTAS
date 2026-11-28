@@ -2351,8 +2351,7 @@ function mensajeCompradorCorto(c) {
       (certs ? ", con " + certs : "") + ".",
     vol ? "Volumen disponible: " + vol + "." : "",
     "",
-    "Entrada directa a San Juan, sin pasar por Miami, así que el flete no carga el " +
-      "sobrecosto de cabotaje.",
+    ventajaDeOrigen(c, false),
     "",
     "¿Les interesa recibir la ficha técnica y coordinar una muestra?",
   ].filter(function (l) { return l !== null; }).join("\n");
@@ -2374,8 +2373,7 @@ function mensajeCompradorCorreo(c) {
     "· Producto: " + prod0(c) + (certs ? " (" + certs + ")" : ""),
     vol ? "· Volumen disponible: " + vol : "· Volumen: a confirmar según su necesidad",
     "· Origen: " + origen + ", con trazabilidad hasta el productor",
-    "· Entrega: directa a San Juan. Al ser carga de origen extranjero no aplica la " +
-      "Jones Act, así que no carga el sobrecosto que sí tiene la mercancía ruteada por Florida.",
+    "· " + ventajaDeOrigen(c, true),
     "· Documentación: certificado fitosanitario, certificado de origen y análisis de laboratorio",
     "",
     "A los exportadores con los que trabajo los verifico yo antes de presentarlos: " +
@@ -2535,8 +2533,7 @@ function mensajeYaImportaCorreo(c) {
       " a los que verifico yo antes de presentar: registro fiscal, registro mercantil y " +
       "registro de exportador ante la aduana.",
     "",
-    "Entrega directa a San Juan. Al ser carga de origen extranjero no aplica la Jones Act, " +
-      "así que no carga el sobrecosto que sí tiene la mercancía ruteada por Florida.",
+    ventajaDeOrigen(c, true),
     "",
     "¿Les mando ficha técnica y precio indicativo, para que lo tengan de referencia aunque " +
       "hoy no lo necesiten?",
@@ -2561,6 +2558,30 @@ function mensajeYaImportaCorto(c) {
     "",
     "¿Les mando ficha técnica y precio indicativo?",
   ].join("\n");
+}
+
+// Latino Food está en Springfield, Massachusetts. Mandarle el argumento
+// de la entrada directa a San Juan lo deja a uno como que no miró a
+// quién le escribe. El argumento es real sólo si la carga entra por la
+// isla.
+function entraPorSanJuan(c) {
+  const donde = norm([(c || {}).pais, (c || {}).ciudad].filter(Boolean).join(" "));
+  if (!donde) return true;                    // sin dato, el caso de siempre
+  return /puerto rico|san juan/.test(donde);
+}
+
+function ventajaDeOrigen(c, largo) {
+  if (entraPorSanJuan(c)) {
+    return largo
+      ? "Entrega directa a San Juan. Al ser carga de origen extranjero no aplica la " +
+        "Jones Act, así que no carga el sobrecosto que sí tiene la mercancía ruteada por Florida."
+      : "Entrada directa a San Juan, sin pasar por Miami, así que el flete no carga el " +
+        "sobrecosto de cabotaje.";
+  }
+  return largo
+    ? "Origen caribeño: tránsito corto, embarques frecuentes y trazabilidad hasta el " +
+      "productor, con la documentación de exportación en regla."
+    : "Origen caribeño, tránsito corto y trazabilidad hasta el productor.";
 }
 
 /* ---------------- LinkedIn ----------------
@@ -2618,12 +2639,15 @@ function notaLinkedIn(c) {
     const r = citaRegistro(c);
     return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
       "Vi que " + empresa + " importa " + r.que + (r.dequien ? " de " + r.dequien : "") + ".",
-      "Trabajo con exportadores verificados de ese corredor, con entrada directa a San Juan.",
+      "Trabajo con exportadores verificados de ese corredor" +
+      (entraPorSanJuan(c) ? ", con entrada directa a San Juan." : "."),
       "Me gustaría conectar."].join(" "));
   }
   return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
-    "Conecto exportadores verificados del Caribe con distribuidores de la isla, con entrada " +
-    "directa a San Juan. Me gustaría conectar con quien lleva las compras en " + empresa + "."].join(" "));
+    "Conecto exportadores verificados del Caribe con " +
+    (entraPorSanJuan(c) ? "distribuidores de la isla, con entrada directa a San Juan."
+                        : "distribuidores de Estados Unidos.") +
+    " Me gustaría conectar con quien lleva las compras en " + empresa + "."].join(" "));
 }
 
 // Después de que aceptan. Más corto que el correo: en LinkedIn un
@@ -2663,8 +2687,7 @@ function mensajeLinkedIn(c) {
   return [hola, "",
     "Represento exportadores verificados de " + prod0(c) + " en " + origen + ".",
     "",
-    "Entrega directa a San Juan: al ser carga de origen extranjero no aplica la Jones Act, " +
-    "así que el flete no carga el sobrecosto de la mercancía ruteada por Florida.",
+    ventajaDeOrigen(c, true),
     "",
     "¿Vale la pena que les mande la ficha técnica?",
     firma,
@@ -2688,8 +2711,13 @@ function canalIdeal(c) {
 function canalSugerido(c) {
   const ideal = canalIdeal(c);
   if (hayDato(c, ideal)) return ideal;
-  const resto = c.lado === "proveedor" ? ["correo", "linkedin"] : ["linkedin", "whatsapp"];
+  // Para un comprador, LinkedIn le gana al teléfono aunque el teléfono
+  // esté cargado: ese número es la central, no el buzón de compras.
+  const resto = c.lado === "proveedor" ? ["correo", "linkedin"] : ["linkedin"];
   for (const alt of resto) if (hayDato(c, alt)) return alt;
+  // Un comprador sin correo se trabaja por LinkedIn aunque todavía no
+  // tengas el perfil: el botón te lleva a buscarlo, que es el trabajo.
+  if (c.lado === "comprador") return "linkedin";
   return ideal;
 }
 
@@ -2700,6 +2728,15 @@ function porqueEseCanal(c) {
     ? "Con exportadores y cooperativas de la región, WhatsApp es el canal de trabajo real: el correo se queda sin leer. Mandá el corto y dejá el formal para cuando contesten."
     : "Con un departamento de compras, el correo gana: les deja rastro, se reenvía internamente y se le puede adjuntar la ficha. LinkedIn es para encontrar a la persona cuando no tenés su correo.";
   if (sug === ideal) return base;
+  // El teléfono publicado de un distribuidor es la central, no el buzón
+  // de compras. Mandarlo ahí es mandarlo a perder la tarde.
+  if (c.lado === "comprador" && sug === "linkedin") {
+    return base + (hayDato(c, "whatsapp")
+      ? " Acá el único número que tenés es la central, que no es un buzón de compras."
+      : " Acá no tenés correo.") +
+      " El camino es LinkedIn: buscá quién lleva las compras, guardá su perfil en la " +
+      "ficha y mandale la invitación.";
+  }
   const nombre = { whatsapp: "WhatsApp", correo: "el correo", linkedin: "LinkedIn" };
   return base + " Acá te mando por " + nombre[sug] + " porque la ficha no tiene " +
     (ideal === "whatsapp" ? "teléfono" : "correo") + ".";

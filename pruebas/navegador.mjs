@@ -848,11 +848,12 @@ await caso("el canal cae al que tenga dato, no al que conviene", "/index.html", 
   });
   igual(r.compConCorreo, "correo", "con correo, el correo");
   igual(r.compSinCorreo, "linkedin", "sin correo, LinkedIn");
-  igual(r.compSoloTel, "whatsapp", "si sólo hay teléfono, WhatsApp");
-  igual(r.compPelado, "correo", "sin ningún dato, el que conviene igual");
+  igual(r.compSoloTel, "linkedin", "a un comprador, LinkedIn le gana a la central");
+  igual(r.compPelado, "linkedin", "un comprador sin datos se trabaja buscándolo en LinkedIn");
   igual(r.provConTel, "whatsapp", "proveedor con teléfono");
   igual(r.provSinTel, "correo", "proveedor sin teléfono pero con correo");
-  if (!r.porque.includes("no tiene correo")) throw new Error("no explica por qué cambió de canal");
+  if (!/no ten(é|e)s correo/.test(r.porque)) throw new Error("no explica por qué cambió de canal: " + r.porque);
+  if (!r.porque.includes("LinkedIn")) throw new Error("no dice qué hacer en su lugar");
 });
 
 await caso("el panel de LinkedIn separa la invitación del mensaje", "/index.html", async (p) => {
@@ -921,6 +922,48 @@ await caso("el teléfono también manda por LinkedIn", "/bolsillo.html", async (
   if (!/por LinkedIn/.test(r.anotado)) throw new Error("la bitácora no anota el canal: " + r.anotado);
   igual(r.paso, 1, "marcar el envío avanza la secuencia igual que en los otros canales");
   if (r.seguimiento === r.mensaje) throw new Error("el paso 1 repite el mensaje de apertura");
+});
+
+await caso("la Jones Act sólo se menciona si la carga entra por San Juan", "/index.html", async (p) => {
+  const r = await p.evaluate(() => {
+    estado.perfil = { nombre: "Jonathan", empresa: "JRN Sourcing" };
+    const base = { lado: "comprador", productos: ["cacao en grano"], mercados: ["República Dominicana"] };
+    const isla = { ...base, nombre: "MALGOR & CO.", pais: "Puerto Rico", ciudad: "Cataño" };
+    const conti = { ...base, nombre: "LATINO FOOD DISTRIBUTORS", pais: "Estados Unidos",
+      ciudad: "Springfield, Massachusetts" };
+    const pelado = { ...base, nombre: "SIN PAÍS" };
+    const reg = [{ producto: "cacao en grano", contraparte: "RIZEK CACAO S.A.S", fecha: "2026-08-14" }];
+    return {
+      islaCorreo: mensajeDe(isla, "correo"),
+      contiCorreo: mensajeDe(conti, "correo"),
+      contiCorto: mensajeDe(conti, "whatsapp"),
+      contiReg: mensajeDe({ ...conti, importa: reg }, "correo"),
+      contiNota: notaLinkedIn(conti),
+      contiLi: mensajeDe(conti, "linkedin"),
+      peladoCorreo: mensajeDe(pelado, "correo"),
+    };
+  });
+  if (!/Jones Act/.test(r.islaCorreo)) throw new Error("al de Puerto Rico sí le va el argumento");
+  if (!/Jones Act/.test(r.peladoCorreo)) throw new Error("sin país, el caso de siempre");
+  for (const [donde, texto] of Object.entries({
+    correo: r.contiCorreo, corto: r.contiCorto, registro: r.contiReg,
+    nota: r.contiNota, linkedin: r.contiLi })) {
+    if (/Jones Act|San Juan|cabotaje/.test(texto)) {
+      throw new Error("a Massachusetts le mandó el argumento de la isla en el " + donde + ": " + texto);
+    }
+  }
+  if (!/tránsito corto/.test(r.contiCorreo)) throw new Error("al del continente hay que darle otro argumento");
+});
+
+await caso("un comprador con sólo la central va a LinkedIn, no a WhatsApp", "/index.html", async (p) => {
+  const r = await p.evaluate(() => {
+    const central = { lado: "comprador", nombre: "QUIRCH FOODS", pais: "Puerto Rico",
+      telefono: "787-775-6150", productos: ["alimentos"] };
+    return { canal: canalSugerido(central), porque: porqueEseCanal(central) };
+  });
+  igual(r.canal, "linkedin", "con sólo la central, el camino es LinkedIn");
+  if (!/central/.test(r.porque)) throw new Error("no explica que ese número es la central");
+  if (!/LinkedIn/.test(r.porque)) throw new Error("no dice qué hacer en su lugar");
 });
 
 for (const plan of ["primer-comprador", "corredor-sd-sju", "anatomia-de-un-trato"]) {

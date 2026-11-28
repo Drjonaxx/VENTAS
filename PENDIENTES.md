@@ -94,6 +94,11 @@ marca `[x]`. Lo de **Para Jonathan** solo lo puede hacer él.
       el canal sugerido cayendo al que tenga dato en vez de a un botón apagado.
       De paso: el botón del teléfono prometía recordar en 7 días cuando la
       secuencia ya era a 3.
+- [x] Dos arreglos antes de la primera tanda (28 nov 2026): el argumento de la
+      Jones Act ya no sale para compradores fuera de Puerto Rico (a Latino
+      Food, que está en Massachusetts, lo dejaba a uno como que no miró a quién
+      le escribe), y un comprador del que sólo tenés la central ahora va a
+      LinkedIn en vez de a un WhatsApp contra una centralita.
 - [ ] Revisar cada tanto que las cifras de los planes sigan vigentes. La fecha
       de MIDA ya cambió una vez (de junio a agosto de 2027).
 - [ ] Antes de publicar `bolsillo.html` o `index.html` desde el repo: leer el
