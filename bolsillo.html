@@ -107,6 +107,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .seccion { padding: 16px; display: grid; gap: 12px; }
 .canales { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.canales.tres { grid-template-columns: 1fr 1fr 1fr; }
+.canales.tres .canal { padding: 11px 4px; font-size: 13.5px; }
+.doc-chico { background: var(--franja); border-radius: 10px; padding: 11px 13px;
+  font-size: 14px; line-height: 1.5; white-space: pre-wrap; margin: 0 0 10px;
+  font-family: inherit; }
 .canal {
   border: 1px solid var(--linea-fuerte); background: var(--superficie); border-radius: 10px;
   padding: 11px 8px; cursor: pointer; text-align: center; font-size: 14.5px; font-weight: 500;
@@ -306,6 +311,7 @@ function hayPasoSiguiente(c) { return pasoDe(c) < SECUENCIA.length - 1; }
 function mensajePaso(c, canal) {
   const paso = pasoDe(c);
   if (paso > 0) return seguimientoDe(c, paso);
+  if (canal === "linkedin") return mensajeLinkedIn(c);
   if (c.lado === "comprador" && (c.importa || []).length) return mensajeYaImporta(c);
   return mensajeDe(c, canal);
 }
@@ -466,11 +472,115 @@ function asuntoBase(c) {
     ? "Consulta de compra: " + prod(c) + " para Puerto Rico"
     : prod(c) + " de " + ((c.mercados || [])[0] || "origen caribeño") + ", entrega directa a San Juan";
 }
-function canalSugerido(c) { return c.lado === "proveedor" ? "whatsapp" : "correo"; }
+const LIMITE_NOTA = 300;
+
+function perfilLinkedIn(c) {
+  const v = ((c || {}).linkedin || "").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  if (v.indexOf("linkedin.com") === 0) return "https://www." + v;
+  if (v.indexOf("www.linkedin.com") === 0) return "https://" + v;
+  return "https://www.linkedin.com/in/" + v.replace(/^@|^\/+/, "");
+}
+
+function buscarEnLinkedIn(c) {
+  const quien = (c.persona || "").trim();
+  const q = quien ? quien + " " + (c.nombre || "")
+    : (c.nombre || "") + (c.lado === "comprador"
+        ? " compras OR comprador OR buyer OR purchasing"
+        : " exportaciones OR export OR comercial");
+  return "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(q.trim());
+}
+
+function recortarNota(texto) {
+  const s = String(texto || "").trim();
+  if (s.length <= LIMITE_NOTA) return s;
+  const corte = s.slice(0, LIMITE_NOTA);
+  const punto = Math.max(corte.lastIndexOf(". "), corte.lastIndexOf("? "));
+  if (punto > LIMITE_NOTA * 0.6) return corte.slice(0, punto + 1).trim();
+  return corte.slice(0, corte.lastIndexOf(" ")).trim();
+}
+
+// La invitación no pide nada: una que ya pide reunión se ignora.
+function notaLinkedIn(c) {
+  const quien = (c.persona || "").trim().split(/\s+/)[0];
+  const hola = quien ? "Hola " + quien + "." : "Buenos días.";
+  const yoCorto = [(estado.perfil || {}).nombre, (estado.perfil || {}).empresa]
+    .filter(Boolean).join(", de ") || "[cargá tus datos]";
+  if (c.lado === "proveedor") {
+    return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
+      "Trabajo con compradores de Puerto Rico y Estados Unidos que buscan " + prod(c) +
+      " de origen caribeño. Me gustaría conectar."].join(" "));
+  }
+  const x = (c.importa || [])[0];
+  if (x) {
+    return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
+      "Vi que " + (c.nombre || "su empresa") + " importa " + (x.producto || prod(c)) +
+      (x.contraparte ? " de " + x.contraparte : "") + ".",
+      "Trabajo con exportadores verificados de ese corredor, con entrada directa a San Juan.",
+      "Me gustaría conectar."].join(" "));
+  }
+  return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
+    "Conecto exportadores verificados del Caribe con distribuidores de la isla, con entrada " +
+    "directa a San Juan. Me gustaría conectar con quien lleva las compras en " +
+    (c.nombre || "su empresa") + "."].join(" "));
+}
+
+function mensajeLinkedIn(c) {
+  const quien = (c.persona || "").trim().split(/\s+/)[0];
+  const hola = quien ? "Gracias por aceptar, " + quien + "." : "Gracias por aceptar.";
+  const origen = (c.mercados || [])[0] || "República Dominicana";
+  const tel = (estado.perfil || {}).telefono
+    ? "Mi teléfono por si es más cómodo: " + (estado.perfil || {}).telefono + "." : "";
+  if (c.lado === "proveedor") {
+    return [hola, "",
+      "Busco proveedor de " + prod(c) + " para compradores de Puerto Rico y Estados Unidos.", "",
+      "Tres cosas y ya sé si seguimos: qué volumen cubren y en qué plazo, precio indicativo " +
+      "con Incoterm, y qué certificaciones tienen vigentes.", "",
+      "Mi comisión la asume la parte compradora, así que no les toca el precio de venta.", tel,
+    ].filter(Boolean).join("\n");
+  }
+  const x = (c.importa || [])[0];
+  if (x) {
+    return [hola, "",
+      "Como le decía: vi que trajeron " + (x.producto || prod(c)) +
+      (x.contraparte ? " de " + x.contraparte : "") + ".", "",
+      "No es para que cambien de proveedor. Es por si les sirve una segunda fuente verificada " +
+      "en " + origen + " para cuando el volumen no alcance o el precio se mueva.", "",
+      "¿Les mando ficha técnica y precio indicativo?", tel,
+    ].filter(Boolean).join("\n");
+  }
+  return [hola, "",
+    "Represento exportadores verificados de " + prod(c) + " en " + origen + ".", "",
+    "Entrega directa a San Juan: al ser carga de origen extranjero no aplica la Jones Act, " +
+    "así que el flete no carga el sobrecosto de la mercancía ruteada por Florida.", "",
+    "¿Vale la pena que les mande la ficha técnica?", tel,
+  ].filter(Boolean).join("\n");
+}
+
+// El canal que conviene no sirve si la ficha no tiene ese dato.
+function hayDato(c, canal) {
+  if (canal === "whatsapp") return !!telefonoWhatsApp(c.telefono);
+  if (canal === "correo") return !!(c.email || "").trim();
+  return !!(c.linkedin || "").trim();
+}
+function canalIdeal(c) { return c.lado === "proveedor" ? "whatsapp" : "correo"; }
+function canalSugerido(c) {
+  const ideal = canalIdeal(c);
+  if (hayDato(c, ideal)) return ideal;
+  const resto = c.lado === "proveedor" ? ["correo", "linkedin"] : ["linkedin", "whatsapp"];
+  for (const alt of resto) if (hayDato(c, alt)) return alt;
+  return ideal;
+}
 function porqueEseCanal(c) {
-  return c.lado === "proveedor"
+  const base = c.lado === "proveedor"
     ? "Con exportadores y cooperativas, WhatsApp es el canal real. El correo se queda sin leer."
     : "Con un departamento de compras gana el correo: deja rastro y se reenvía internamente.";
+  const sug = canalSugerido(c);
+  if (sug === canalIdeal(c)) return base;
+  const nombre = { whatsapp: "WhatsApp", correo: "el correo", linkedin: "LinkedIn" };
+  return base + " Te lo paso por " + nombre[sug] + ": la ficha no tiene " +
+    (canalIdeal(c) === "whatsapp" ? "teléfono" : "correo") + ".";
 }
 
 /* ---------------- respaldo, el mismo que la Mesa ---------------- */
@@ -588,7 +698,7 @@ function vistaLista() {
       g[1].map(function (c) {
         const a = aviso(c);
         const canal = canalSugerido(c);
-        const puede = canal === "whatsapp" ? !!telefonoWhatsApp(c.telefono) : !!(c.email || "").trim();
+        const puede = hayDato(c, canal);
         return '<button class="tarjeta" data-accion="abrir:' + esc(c.id) + '">' +
           '<span class="n">' + esc(c.nombre || "Sin nombre") + "</span>" +
           '<span class="d">' + esc([c.ciudad, c.pais].filter(Boolean).join(", ") ||
@@ -596,7 +706,8 @@ function vistaLista() {
           '<span class="chips">' +
           (a ? '<span class="chip ' + a.nivel + '">' + esc(a.texto) + "</span>" : "") +
           '<span class="chip ' + (puede ? "verde" : "apagado") + '">' +
-            (canal === "whatsapp" ? "WhatsApp" : "Correo") + (puede ? "" : " · falta dato") + "</span>" +
+            { whatsapp: "WhatsApp", correo: "Correo", linkedin: "LinkedIn" }[canal] +
+            (puede ? "" : " · falta dato") + "</span>" +
           "</span></button>";
       }).join("");
   }).join("");
@@ -614,9 +725,15 @@ function vistaMensaje() {
   const puedeWA = !!telefonoWhatsApp(c.telefono);
   const puedeCorreo = !!(c.email || "").trim();
 
+  const perfil = perfilLinkedIn(c);
   const accion = canal === "whatsapp"
     ? (wa ? '<a class="btn enviar" data-enviar href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>'
           : '<span class="btn enviar" aria-disabled="true">Falta el teléfono</span>')
+    : canal === "linkedin"
+    // LinkedIn no abre el chat con el texto puesto: se copia y se pega.
+    ? '<a class="btn correo" href="' + esc(perfil || buscarEnLinkedIn(c)) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      (perfil ? "Abrir el perfil" : "Buscar en LinkedIn") + "</a>"
     : (correo ? '<a class="btn correo" data-enviar href="' + esc(correo) + '">Abrir el correo</a>'
               : '<span class="btn correo" aria-disabled="true">Falta el correo</span>');
 
@@ -632,12 +749,22 @@ function vistaMensaje() {
     (c.persona ? " · " + esc(c.persona) : "") +
     " · " + esc(SECUENCIA[pasoDe(c)].rotulo) + "</p></div></header>" +
     '<div class="cuerpo"><div class="seccion">' +
-    '<div class="canales">' +
+    '<div class="canales tres">' +
     '<button class="canal" data-accion="canal:whatsapp" aria-pressed="' + (canal === "whatsapp") + '">WhatsApp' +
       (puedeWA ? "" : '<span class="falta">sin teléfono</span>') + "</button>" +
     '<button class="canal" data-accion="canal:correo" aria-pressed="' + (canal === "correo") + '">Correo' +
       (puedeCorreo ? "" : '<span class="falta">sin correo</span>') + "</button>" +
+    '<button class="canal" data-accion="canal:linkedin" aria-pressed="' + (canal === "linkedin") + '">LinkedIn' +
+      (perfilLinkedIn(c) ? "" : '<span class="falta">buscar</span>') + "</button>" +
     "</div>" +
+    (canal === "linkedin"
+      ? '<div class="seccion" style="padding:0"><p class="porque">' +
+        "<strong>Primero la invitación</strong> (" + notaLinkedIn(c).length + " de " + LIMITE_NOTA +
+        " caracteres). No pide nada a propósito: una que ya pide reunión se ignora. " +
+        "Lo de abajo va recién cuando acepten.</p>" +
+        '<pre class="doc-chico">' + esc(notaLinkedIn(c)) + "</pre>" +
+        '<button class="btn" data-accion="copiar-nota">Copiar la invitación</button></div>'
+      : "") +
     '<p class="porque">' + esc(porqueEseCanal(c)) + "</p>" +
     '<div class="medidor"><span class="etiqueta">el mensaje · editalo si querés</span>' +
     '<span class="largo' + (canal === "whatsapp" && texto.length > 700 ? " pasado" : "") + '" id="largo">' +
@@ -648,7 +775,10 @@ function vistaMensaje() {
     '<div class="barra">' +
     (llamar || '<button class="btn" data-accion="copiar">Copiar</button>') + accion +
     (llamar ? '<button class="btn ancho" data-accion="copiar">Copiar el mensaje</button>' : "") +
-    '<button class="btn ancho" data-accion="ya">Ya lo escribí · recordar en 7 días</button>' +
+    '<button class="btn ancho" data-accion="ya">Ya lo escribí' +
+      (hayPasoSiguiente(c)
+        ? " · recordar en " + (SECUENCIA[pasoDe(c) + 1].dias - SECUENCIA[pasoDe(c)].dias) + " días"
+        : " · último paso") + "</button>" +
     "</div>";
 }
 
@@ -661,6 +791,7 @@ function vistaHoja() {
       '<option value="proveedor">Proveedor</option><option value="comprador">Comprador</option></select></label>' +
       '<label class="campo"><span class="etiqueta">teléfono</span><input name="telefono" type="tel" inputmode="tel" autocomplete="off"></label>' +
       '<label class="campo"><span class="etiqueta">correo</span><input name="email" type="email" autocomplete="off"></label>' +
+      '<label class="campo"><span class="etiqueta">LinkedIn</span><input name="linkedin" autocomplete="off" placeholder="linkedin.com/in/nombre"></label>' +
       '<label class="campo"><span class="etiqueta">producto</span><input name="producto" autocomplete="off"></label>' +
       '<div class="fila-botones"><button class="btn" type="button" data-accion="cerrar-hoja">Cancelar</button>' +
       '<button class="btn correo" type="submit">Agregar</button></div></form></div>';
@@ -703,6 +834,11 @@ document.addEventListener("click", function (evento) {
     case "volver": ui.abierto = null; ui.borrador = null; render(); break;
     case "canal": ui.canal = arg; ui.borrador = null; render(); break;
     case "restaurar": ui.borrador = null; render(); break;
+    case "copiar-nota": {
+      const c = abierto();
+      if (c) copiar(notaLinkedIn(c));
+      break;
+    }
     case "copiar": {
       const c = abierto();
       if (c) copiar(ui.borrador != null ? ui.borrador : mensajePaso(c, ui.canal || canalSugerido(c)));
@@ -730,8 +866,8 @@ document.addEventListener("click", function (evento) {
       const hoy = new Date().toISOString().slice(0, 10);
       const actual = pasoDe(c);
       c.notas = c.notas || [];
-      c.notas.push({ fecha: hoy, texto: SECUENCIA[actual].rotulo + ", por " +
-        (canal === "correo" ? "correo" : "WhatsApp") + "." });
+      const por = { correo: "correo", linkedin: "LinkedIn" }[canal] || "WhatsApp";
+      c.notas.push({ fecha: hoy, texto: SECUENCIA[actual].rotulo + ", por " + por + "." });
       if (!c.estado || c.estado === "nuevo") c.estado = "contactado";
       c.ultimoContacto = hoy;
       if (!c.primerContacto) c.primerContacto = hoy;
@@ -788,7 +924,7 @@ document.addEventListener("submit", function (evento) {
   estado.contactos.push({
     id: nuevoId(d.nombre, lado), lado: lado, nombre: d.nombre.trim(),
     pais: "", ciudad: "", persona: "", cargo: "", email: (d.email || "").trim(),
-    telefono: (d.telefono || "").trim(), web: "", fiscal: "",
+    telefono: (d.telefono || "").trim(), web: "", linkedin: (d.linkedin || "").trim(), fiscal: "",
     productos: (d.producto || "").trim() ? [d.producto.trim()] : [],
     volumen: 0, unidad: "t", certificaciones: [], incoterms: [], pagos: [], mercados: [],
     mandato: "", mandatoVence: "", verif: {}, estado: "nuevo", notas: [],

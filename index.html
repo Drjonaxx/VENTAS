@@ -764,7 +764,7 @@ function lista(texto) {
 function contactoNuevo(lado) {
   return {
     lado: lado, nombre: "", pais: "", ciudad: "", persona: "", cargo: "",
-    email: "", telefono: "", web: "", fiscal: "", productos: [], volumen: 0,
+    email: "", telefono: "", web: "", linkedin: "", fiscal: "", productos: [], volumen: 0,
     unidad: "t", certificaciones: [], incoterms: [], pagos: [], mercados: [],
     mandato: "", mandatoVence: "", verif: {}, estado: "nuevo", notas: [],
   };
@@ -2476,6 +2476,7 @@ function asuntoDe(c) {
 }
 
 function mensajeDe(c, canal) {
+  if (canal === "linkedin") return mensajeLinkedIn(c);
   if (c.lado === "proveedor") {
     return canal === "correo" ? mensajeProveedorCorreo(c) : mensajeProveedorCorto(c);
   }
@@ -2562,16 +2563,146 @@ function mensajeYaImportaCorto(c) {
   ].join("\n");
 }
 
+/* ---------------- LinkedIn ----------------
+   El tercer canal, y el que funciona distinto a los otros dos: no hay
+   enlace que abra la app con el texto puesto, así que se copia y se
+   pega. Y se manda en dos tiempos — la nota de invitación, que es
+   cortísima y no pide nada, y el mensaje de verdad una vez que
+   aceptaron. Una invitación que ya pide reunión se ignora. */
+
+const LIMITE_NOTA = 300;
+
+function perfilLinkedIn(c) {
+  const v = ((c || {}).linkedin || "").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  if (v.indexOf("linkedin.com") === 0) return "https://www." + v;
+  if (v.indexOf("www.linkedin.com") === 0) return "https://" + v;
+  return "https://www.linkedin.com/in/" + v.replace(/^@|^\/+/, "");
+}
+
+function buscarEnLinkedIn(c) {
+  const quien = (c.persona || "").trim();
+  const q = quien
+    ? quien + " " + (c.nombre || "")
+    : (c.nombre || "") + (c.lado === "comprador"
+        ? " compras OR comprador OR buyer OR purchasing OR procurement"
+        : " exportaciones OR export OR comercial");
+  return "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(q.trim());
+}
+
+// La nota se recorta sola si pasa el tope: LinkedIn la corta igual, y
+// mejor que corte una frase entera a que corte una palabra a la mitad.
+function recortarNota(texto) {
+  const s = String(texto || "").trim();
+  if (s.length <= LIMITE_NOTA) return s;
+  const corte = s.slice(0, LIMITE_NOTA);
+  const punto = Math.max(corte.lastIndexOf(". "), corte.lastIndexOf("? "), corte.lastIndexOf("! "));
+  if (punto > LIMITE_NOTA * 0.6) return corte.slice(0, punto + 1).trim();
+  return corte.slice(0, corte.lastIndexOf(" ")).trim();
+}
+
+function notaLinkedIn(c) {
+  const quien = (c.persona || "").trim().split(/\s+/)[0];
+  const hola = quien ? "Hola " + quien + "." : "Buenos días.";
+  const empresa = (c.nombre || "su empresa");
+  const yoCorto = [(estado.perfil || {}).nombre, (estado.perfil || {}).empresa]
+    .filter(Boolean).join(", de ") || "[cargá tus datos]";
+
+  if (c.lado === "proveedor") {
+    return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
+      "Trabajo con compradores de Puerto Rico y Estados Unidos que buscan " + prod0(c) +
+      " de origen caribeño. Me gustaría conectar."].join(" "));
+  }
+  if ((c.importa || []).length) {
+    const r = citaRegistro(c);
+    return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
+      "Vi que " + empresa + " importa " + r.que + (r.dequien ? " de " + r.dequien : "") + ".",
+      "Trabajo con exportadores verificados de ese corredor, con entrada directa a San Juan.",
+      "Me gustaría conectar."].join(" "));
+  }
+  return recortarNota([hola, "Soy " + yoCorto + ", intermediario comercial en Puerto Rico.",
+    "Conecto exportadores verificados del Caribe con distribuidores de la isla, con entrada " +
+    "directa a San Juan. Me gustaría conectar con quien lleva las compras en " + empresa + "."].join(" "));
+}
+
+// Después de que aceptan. Más corto que el correo: en LinkedIn un
+// bloque largo no se lee.
+function mensajeLinkedIn(c) {
+  const quien = (c.persona || "").trim().split(/\s+/)[0];
+  const hola = quien ? "Gracias por aceptar, " + quien + "." : "Gracias por aceptar.";
+  const origen = (c.mercados || [])[0] || "República Dominicana";
+  const firma = (estado.perfil || {}).telefono
+    ? "Mi teléfono por si es más cómodo: " + (estado.perfil || {}).telefono + "."
+    : "";
+
+  if (c.lado === "proveedor") {
+    return [hola, "",
+      "Busco proveedor de " + prod0(c) + " para compradores de Puerto Rico y Estados Unidos.",
+      "",
+      "Tres cosas y ya sé si seguimos: qué volumen cubren y en qué plazo, precio indicativo " +
+      "con Incoterm, y qué certificaciones tienen vigentes.",
+      "",
+      "Mi comisión la asume la parte compradora, así que no les toca el precio de venta.",
+      firma,
+    ].filter(Boolean).join("\n");
+  }
+  if ((c.importa || []).length) {
+    const r = citaRegistro(c);
+    return [hola, "",
+      "Como le decía: vi que" + r.cuando + " trajeron " + r.que +
+      (r.dequien ? " de " + r.dequien : "") + ".",
+      "",
+      "No es para que cambien de proveedor. Es por si les sirve una segunda fuente verificada " +
+      "en " + origen + " para cuando el volumen no alcance o el precio se mueva.",
+      "",
+      "¿Les mando ficha técnica y precio indicativo, para que lo tengan de referencia?",
+      firma,
+    ].filter(Boolean).join("\n");
+  }
+  return [hola, "",
+    "Represento exportadores verificados de " + prod0(c) + " en " + origen + ".",
+    "",
+    "Entrega directa a San Juan: al ser carga de origen extranjero no aplica la Jones Act, " +
+    "así que el flete no carga el sobrecosto de la mercancía ruteada por Florida.",
+    "",
+    "¿Vale la pena que les mande la ficha técnica?",
+    firma,
+  ].filter(Boolean).join("\n");
+}
+
 /* Cuál conviene. No es lo mismo una cooperativa dominicana que el
-   departamento de compras de un distribuidor. */
-function canalSugerido(c) {
+   departamento de compras de un distribuidor. Y el canal que conviene
+   no sirve si la ficha no tiene ese dato: antes mandaba a un botón
+   apagado y ahí se terminaba el día. */
+function hayDato(c, canal) {
+  if (canal === "whatsapp") return !!telefonoWhatsApp(c.telefono);
+  if (canal === "correo") return !!(c.email || "").trim();
+  return !!(c.linkedin || "").trim();
+}
+
+function canalIdeal(c) {
   return c.lado === "proveedor" ? "whatsapp" : "correo";
 }
 
+function canalSugerido(c) {
+  const ideal = canalIdeal(c);
+  if (hayDato(c, ideal)) return ideal;
+  const resto = c.lado === "proveedor" ? ["correo", "linkedin"] : ["linkedin", "whatsapp"];
+  for (const alt of resto) if (hayDato(c, alt)) return alt;
+  return ideal;
+}
+
 function porqueEseCanal(c) {
-  return c.lado === "proveedor"
+  const ideal = canalIdeal(c);
+  const sug = canalSugerido(c);
+  const base = c.lado === "proveedor"
     ? "Con exportadores y cooperativas de la región, WhatsApp es el canal de trabajo real: el correo se queda sin leer. Mandá el corto y dejá el formal para cuando contesten."
-    : "Con un departamento de compras, el correo gana: les deja rastro, se reenvía internamente y se le puede adjuntar la ficha. WhatsApp sirve después, cuando ya tenés con quién hablar.";
+    : "Con un departamento de compras, el correo gana: les deja rastro, se reenvía internamente y se le puede adjuntar la ficha. LinkedIn es para encontrar a la persona cuando no tenés su correo.";
+  if (sug === ideal) return base;
+  const nombre = { whatsapp: "WhatsApp", correo: "el correo", linkedin: "LinkedIn" };
+  return base + " Acá te mando por " + nombre[sug] + " porque la ficha no tiene " +
+    (ideal === "whatsapp" ? "teléfono" : "correo") + ".";
 }
 </script>
 
@@ -3175,6 +3306,11 @@ function parsearPersona(texto) {
       resto = resto.replace(tel[1], " ");
     }
   }
+
+  // Antes que el sitio web: linkedin.com también termina en .com y si
+  // no se saca primero, el perfil entra como "sitio web".
+  const li = resto.match(/\b(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/(?:in|company)\/[A-Za-z0-9\-_%]+\/?/i);
+  if (li) { salida.linkedin = li[0].replace(/^https?:\/\//i, "").replace(/\/$/, ""); resto = resto.replace(li[0], " "); }
 
   const web = resto.match(/\b(?:https?:\/\/)?(?:www\.)?([a-z0-9][a-z0-9-]*\.(?:com|net|org|do|pr|us|co|io|cr|mx|ec|pe|cl|es|ch|nl|de)(?:\.[a-z]{2})?)\b/i);
   if (web) { salida.web = web[1]; resto = resto.replace(web[0], " "); }
@@ -3847,6 +3983,7 @@ function panelFichaContacto(c) {
     enlazado("correo", c.email, "sin correo", "mailto:" + (c.email || "").trim()) +
     enlazado("teléfono", c.telefono, "sin teléfono", "tel:" + (c.telefono || "").replace(/[^\d+]/g, "")) +
     enlazado("sitio web", sitio, "sin sitio", /^https?:/.test(sitio) ? sitio : "https://" + sitio) +
+    enlazado("LinkedIn", (c.linkedin || "").trim(), "sin perfil", perfilLinkedIn(c)) +
     dato("número fiscal", c.fiscal, "no lo dieron") +
     "</div>";
 
@@ -3967,13 +4104,23 @@ function panelEscribir(c) {
       (clave === sugerido ? " ·" : "") + "</button>";
   };
 
+  const perfil = perfilLinkedIn(c);
   const enlace = canal === "whatsapp"
     ? (wa ? '<a class="btn enviar" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>'
           : '<span class="btn enviar" aria-disabled="true">Abrir WhatsApp</span>')
+    : canal === "linkedin"
+    ? '<a class="btn enviar" href="' + esc(perfil || buscarEnLinkedIn(c)) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      (perfil ? "Abrir el perfil" : "Buscar en LinkedIn") + "</a>"
     : (correo ? '<a class="btn enviar" href="' + esc(correo) + '">Abrir el correo</a>'
               : '<span class="btn enviar" aria-disabled="true">Abrir el correo</span>');
 
-  const aviso = falta
+  const aviso = canal === "linkedin"
+    ? (perfil
+        ? ""
+        : '<p style="color:var(--ambar)">No tenés el perfil guardado, así que el botón te lleva ' +
+          "a la búsqueda. Cuando des con la persona, pegá su URL en la pestaña Ficha.</p>")
+    : falta
     ? '<p style="color:var(--ambar)">Falta ' + (canal === "whatsapp" ? "el teléfono" : "el correo") +
       ' en la ficha. Cargalo en la pestaña Ficha y el botón se enciende.</p>'
     : "";
@@ -3998,13 +4145,31 @@ function panelEscribir(c) {
       : "") +
     '<p class="etiqueta">la cadencia completa es día 0, 3, 7, 14 y 30</p>');
 
+  // En LinkedIn se manda en dos tiempos y no hay enlace que lleve el
+  // texto puesto: se copia y se pega. Decirlo es parte de la vista.
+  const nota = notaLinkedIn(c);
+  const enDos = canal === "linkedin" && paso === 0
+    ? tarjeta("primero: la nota de invitación",
+        '<p class="largo' + (nota.length > LIMITE_NOTA ? " pasado" : "") + '">' + nota.length +
+        " de " + LIMITE_NOTA + " caracteres</p>" +
+        '<pre class="doc">' + esc(nota) + "</pre>" +
+        '<div class="canales"><button class="btn primario" data-accion="copiar-nota">Copiar la nota</button></div>' +
+        "<p>No pide nada a propósito. Una invitación que ya pide reunión se ignora: el pedido " +
+        "va en el mensaje de abajo, recién cuando aceptaron.</p>")
+    : "";
+
   return '<div class="panel">' + dondeVas +
-    tarjeta("por dónde", '<div class="canales">' + boton("whatsapp", "WhatsApp") + boton("correo", "Correo") + "</div>" +
+    tarjeta("por dónde", '<div class="canales">' + boton("whatsapp", "WhatsApp") +
+      boton("correo", "Correo") + boton("linkedin", "LinkedIn") + "</div>" +
       "<p>" + esc(porqueEseCanal(c)) + "</p>" +
       '<p class="etiqueta">el punto marca el canal que conviene para este lado</p>') +
-    tarjeta("el mensaje",
+    enDos +
+    tarjeta(canal === "linkedin" && paso === 0 ? "después: cuando acepten" : "el mensaje",
       (canal === "correo" ? '<p><strong>Asunto:</strong> ' + esc(asunto) + "</p>" : "") +
       limite + aviso +
+      (canal === "linkedin"
+        ? "<p>LinkedIn no deja abrir el chat con el texto ya puesto: copiá y pegá.</p>"
+        : "") +
       '<div class="canales">' + enlace +
       '<button class="btn" data-accion="copiar-mensaje">Copiar</button></div>') +
     '<section class="tarjeta"><header><span class="etiqueta">así queda</span></header>' +
@@ -4319,6 +4484,8 @@ function vistaModal() {
       campo("correo", "email", c.email) +
       campo("teléfono", "telefono", c.telefono) +
       campo("sitio web", "web", c.web) +
+      campo("perfil de LinkedIn", "linkedin", c.linkedin, "text", false,
+        'placeholder="linkedin.com/in/nombre o sólo el nombre de usuario"') +
       '<label class="campo ancho"><span class="etiqueta">productos (separados por coma)</span>' +
       '<input type="text" name="productos" value="' + esc((c.productos || []).join(", ")) + '" placeholder="cacao en grano, manteca de cacao"></label>' +
       campo(esComprador ? "volumen que necesita" : "capacidad anual", "volumen", c.volumen, "number", false, 'step="any" min="0"') +
@@ -4476,6 +4643,11 @@ document.addEventListener("click", function (evento) {
       break;
     }
     case "canal": ui.canal = arg; render(); break;
+    case "copiar-nota": {
+      const c = contactoActual();
+      if (c) copiar(notaLinkedIn(c));
+      break;
+    }
     case "copiar-mensaje": {
       const c = contactoActual();
       if (c) copiar(mensajePaso(c, ui.canal || canalSugerido(c), ui.paso != null ? ui.paso : pasoDe(c)));
@@ -4484,7 +4656,7 @@ document.addEventListener("click", function (evento) {
     case "ya-escribi": {
       const c = contactoActual();
       if (!c) break;
-      const por = arg === "correo" ? "correo" : "WhatsApp";
+      const por = { correo: "correo", linkedin: "LinkedIn" }[arg] || "WhatsApp";
       const hoy = new Date().toISOString().slice(0, 10);
       const actual = pasoDe(c);
       c.notas = c.notas || [];

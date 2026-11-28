@@ -680,16 +680,20 @@ await caso("el teléfono avanza la secuencia con los días de la Mesa", "/bolsil
     ui.abierto = "p-1"; render();
     const boton = document.querySelector('[data-accion="ya"]');
     if (!boton) throw new Error("no hay botón de “ya le escribí”");
+    const rotulos = [boton.textContent];
     boton.click();
     const tras1 = { paso: c.paso, dias: diasPara(c.recontactar), primero: c.primerContacto,
       estado: c.estado };
     ui.abierto = "p-1"; render();
+    rotulos.push(document.querySelector('[data-accion="ya"]').textContent);
     document.querySelector('[data-accion="ya"]').click();
-    return { tras1, paso2: c.paso, dias2: diasPara(c.recontactar), notas: (c.notas || []).length };
+    return { rotulos, tras1, paso2: c.paso, dias2: diasPara(c.recontactar), notas: (c.notas || []).length };
   });
   igual(r.tras1.paso, 1, "después del primer contacto queda en el paso 1");
   igual(r.tras1.dias, 3, "el rebote es a los 3 días, no a los 7");
   igual(r.tras1.estado, "contactado", "el estado");
+  if (!r.rotulos[0].includes("3 días")) throw new Error("el botón promete otra cosa que la secuencia: " + r.rotulos[0]);
+  if (!r.rotulos[1].includes("4 días")) throw new Error("el botón no se actualiza al avanzar: " + r.rotulos[1]);
   if (!r.tras1.primero) throw new Error("no anotó la fecha del primer contacto");
   igual(r.paso2, 2, "el segundo envío lo deja en el paso 2");
   igual(r.dias2, 4, "del día 3 al día 7 hay 4 días");
@@ -791,6 +795,132 @@ await caso("las fuentes de registros salen con enlace y partida", "/index.html",
   igual(r.hs, "1801 — cacao en grano", "la partida del cacao");
   if (r.sinProducto < 2) throw new Error("sin producto igual tiene que ofrecer las fuentes generales");
   igual(r.mesLargo.join(","), "agosto de 2026,mayo de 2024,nada", "el mes en palabras");
+});
+
+await caso("la nota de LinkedIn entra en el tope y no pide nada", "/index.html", async (p) => {
+  const r = await p.evaluate(() => {
+    estado.perfil = { nombre: "Jonathan Rodríguez Nieves", empresa: "JRN Sourcing", telefono: "939-254-4482" };
+    const base = { lado: "comprador", nombre: "ATLANTIC COCOA CO", productos: ["cacao en grano"],
+      mercados: ["República Dominicana"], persona: "María Pérez" };
+    const conRegistro = { ...base, importa: [{ producto: "cacao en grano",
+      contraparte: "RIZEK CACAO S.A.S", fecha: "2026-08-14" }] };
+    const largo = { ...base, nombre: "DISTRIBUIDORA DE ALIMENTOS Y PRODUCTOS DEL CARIBE " +
+      "SOCIEDAD ANONIMA DE CAPITAL VARIABLE E HIJOS" };
+    return {
+      nota: notaLinkedIn(base),
+      notaReg: notaLinkedIn(conRegistro),
+      notaProv: notaLinkedIn({ ...base, lado: "proveedor", nombre: "CONACADO" }),
+      largos: [notaLinkedIn(base), notaLinkedIn(conRegistro), notaLinkedIn(largo)].map((x) => x.length),
+      mensaje: mensajeLinkedIn(conRegistro),
+      perfiles: ["linkedin.com/in/juan", "https://www.linkedin.com/in/juan", "juan", "@juan", ""]
+        .map((v) => perfilLinkedIn({ linkedin: v })),
+      busqueda: buscarEnLinkedIn(base),
+    };
+  });
+  if (r.largos.some((n) => n > 300)) throw new Error("una nota pasa el tope: " + r.largos.join(","));
+  if (r.largos.some((n) => n < 80)) throw new Error("una nota quedó demasiado corta: " + r.largos.join(","));
+  if (!r.nota.includes("María")) throw new Error("la nota no saluda por nombre");
+  if (/reunión|llamada|agenda|¿/.test(r.nota)) throw new Error("la invitación no debe pedir nada: " + r.nota);
+  if (!r.notaReg.includes("RIZEK CACAO S.A.S")) throw new Error("la nota no cita lo que ya importan");
+  if (!r.notaProv.includes("cacao en grano")) throw new Error("la nota al proveedor no dice qué buscás");
+  if (!r.mensaje.includes("segunda fuente")) throw new Error("el mensaje de después no ofrece segunda fuente");
+  if (!r.mensaje.includes("939-254-4482")) throw new Error("el mensaje no deja el teléfono");
+  igual(r.perfiles.slice(0, 4).join(" "),
+    "https://www.linkedin.com/in/juan https://www.linkedin.com/in/juan " +
+    "https://www.linkedin.com/in/juan https://www.linkedin.com/in/juan", "las cuatro formas de escribirlo");
+  igual(r.perfiles[4], "", "sin perfil no inventa una URL");
+  if (!r.busqueda.startsWith("https://www.linkedin.com/search/")) throw new Error("la búsqueda no es de LinkedIn");
+});
+
+await caso("el canal cae al que tenga dato, no al que conviene", "/index.html", async (p) => {
+  const r = await p.evaluate(() => {
+    const comp = { lado: "comprador", nombre: "X", productos: ["cacao"] };
+    const prov = { lado: "proveedor", nombre: "Y", productos: ["cacao"] };
+    return {
+      compConCorreo: canalSugerido({ ...comp, email: "a@b.com", linkedin: "in/x" }),
+      compSinCorreo: canalSugerido({ ...comp, linkedin: "in/x" }),
+      compSoloTel: canalSugerido({ ...comp, telefono: "+18095551234" }),
+      compPelado: canalSugerido(comp),
+      provConTel: canalSugerido({ ...prov, telefono: "+18095551234" }),
+      provSinTel: canalSugerido({ ...prov, email: "a@b.com" }),
+      porque: porqueEseCanal({ ...comp, linkedin: "in/x" }),
+    };
+  });
+  igual(r.compConCorreo, "correo", "con correo, el correo");
+  igual(r.compSinCorreo, "linkedin", "sin correo, LinkedIn");
+  igual(r.compSoloTel, "whatsapp", "si sólo hay teléfono, WhatsApp");
+  igual(r.compPelado, "correo", "sin ningún dato, el que conviene igual");
+  igual(r.provConTel, "whatsapp", "proveedor con teléfono");
+  igual(r.provSinTel, "correo", "proveedor sin teléfono pero con correo");
+  if (!r.porque.includes("no tiene correo")) throw new Error("no explica por qué cambió de canal");
+});
+
+await caso("el panel de LinkedIn separa la invitación del mensaje", "/index.html", async (p) => {
+  const r = await p.evaluate(() => {
+    estado.perfil = { nombre: "Jonathan Rodríguez Nieves", empresa: "JRN Sourcing" };
+    estado.contactos = [{ id: "c-1", lado: "comprador", nombre: "ATLANTIC COCOA CO",
+      productos: ["cacao en grano"], linkedin: "linkedin.com/in/maria", persona: "María Pérez",
+      notas: [], estado: "nuevo" }];
+    ui.seccion = "comprador"; ui.selContacto = "c-1"; ui.tabContacto = "escribir";
+    ui.canal = "linkedin"; ui.paso = null;
+    render();
+    const botones = [...document.querySelectorAll("[data-accion]")].map((b) => b.getAttribute("data-accion"));
+    const enlace = document.querySelector('.btn.enviar');
+    return {
+      tieneCanal: botones.includes("canal:linkedin"),
+      tieneNota: botones.includes("copiar-nota"),
+      href: enlace ? enlace.getAttribute("href") : "",
+      rotulo: enlace ? enlace.textContent : "",
+      texto: document.body.innerText,
+    };
+  });
+  if (!r.tieneCanal) throw new Error("falta el botón de canal LinkedIn");
+  if (!r.tieneNota) throw new Error("falta el botón de copiar la invitación");
+  igual(r.href, "https://www.linkedin.com/in/maria", "el enlace al perfil guardado");
+  if (!/Abrir el perfil/.test(r.rotulo)) throw new Error("el botón debería abrir el perfil");
+  const plano = r.texto.toLowerCase();
+  if (!plano.includes("nota de invitación")) throw new Error("no muestra la nota aparte");
+  if (!plano.includes("cuando acepten")) throw new Error("no separa el mensaje de después");
+  if (!r.texto.includes("copiá y pegá")) throw new Error("no avisa que LinkedIn no lleva el texto puesto");
+});
+
+await caso("el lector de personas saca el perfil de LinkedIn", "/index.html", async (p) => {
+  const r = await p.evaluate(() => parsearPersona([
+    "María Pérez",
+    "Gerente de Compras",
+    "Atlantic Cocoa Co",
+    "maria@atlanticcocoa.com | +1 787 555 1234",
+    "atlanticcocoa.com",
+    "https://www.linkedin.com/in/maria-perez-123/",
+  ].join("\n")));
+  igual(r.linkedin, "www.linkedin.com/in/maria-perez-123", "el perfil sin el https ni la barra final");
+  igual(r.web, "atlanticcocoa.com", "el sitio no se come el perfil de LinkedIn");
+  igual(r.email, "maria@atlanticcocoa.com", "el correo");
+});
+
+await caso("el teléfono también manda por LinkedIn", "/bolsillo.html", async (p) => {
+  const r = await p.evaluate(() => {
+    estado.perfil = { nombre: "Jonathan Rodríguez Nieves", empresa: "JRN Sourcing" };
+    const c = { id: "c-1", lado: "comprador", nombre: "ATLANTIC COCOA CO",
+      productos: ["cacao en grano"], linkedin: "in/maria", persona: "María Pérez",
+      notas: [], estado: "nuevo" };
+    estado.contactos = [c];
+    ui.abierto = "c-1"; ui.canal = "linkedin"; ui.borrador = null;
+    render();
+    const botones = [...document.querySelectorAll("[data-accion]")].map((b) => b.getAttribute("data-accion"));
+    const antes = { sugerido: canalSugerido(c), tieneNota: botones.includes("copiar-nota"),
+      nota: notaLinkedIn(c), mensaje: mensajePaso(c, "linkedin") };
+    document.querySelector('[data-accion="ya"]').click();
+    return { ...antes, anotado: (c.notas[0] || {}).texto, paso: c.paso,
+      seguimiento: mensajePaso(c, "linkedin") };
+  });
+  igual(r.sugerido, "linkedin", "sin correo ni teléfono, LinkedIn");
+  if (!r.tieneNota) throw new Error("el teléfono no ofrece copiar la invitación");
+  if (r.nota.length > 300) throw new Error("la nota pasa el tope en el teléfono");
+  if (!r.mensaje.includes("Gracias por aceptar")) throw new Error("el mensaje de LinkedIn no es el de después");
+  if (!/por LinkedIn/.test(r.anotado)) throw new Error("la bitácora no anota el canal: " + r.anotado);
+  igual(r.paso, 1, "marcar el envío avanza la secuencia igual que en los otros canales");
+  if (r.seguimiento === r.mensaje) throw new Error("el paso 1 repite el mensaje de apertura");
 });
 
 for (const plan of ["primer-comprador", "corredor-sd-sju", "anatomia-de-un-trato"]) {

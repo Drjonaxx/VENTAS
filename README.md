@@ -71,6 +71,22 @@ formal para correo, y uno por cada lado del libro. La app marca cuál conviene �
 WhatsApp con exportadores y cooperativas, correo con un departamento de compras
 — y al mandarlo deja la nota y te recuerda el seguimiento a los siete días.
 
+**8b. Y por LinkedIn, que es como se llega a un comprador sin correo.** Tercer
+canal, y funciona distinto a los otros dos: LinkedIn no deja abrir el chat con
+el texto ya puesto, así que se copia y se pega, y el mensaje va en dos tiempos.
+
+Primero la **nota de invitación**, con su contador contra el tope de 300
+caracteres y recortada sola si se pasa. No pide nada a propósito: una invitación
+que ya pide reunión se ignora. Después, para cuando aceptaron, el mensaje de
+verdad —más corto que el correo, porque en LinkedIn un bloque largo no se lee—.
+Si no tenés el perfil guardado, el botón te lleva a la búsqueda de personas de
+esa empresa filtrando por compras.
+
+Y el canal sugerido ahora mira si la ficha tiene el dato: un comprador sin
+correo ya no te manda a un botón apagado, te manda por LinkedIn y te dice por
+qué. El lector de personas saca el perfil de una firma pegada sin confundirlo
+con el sitio web.
+
 **9. Presenta a las dos partes.** Desde cualquier cruce, un botón arma el
 correo de presentación: quién es cada uno, qué verificaste del proveedor, y el
 pedido de quedarte en copia. Con un candado: no deja registrar la presentación

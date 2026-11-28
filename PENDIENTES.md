@@ -89,6 +89,11 @@ marca `[x]`. Lo de **Para Jonathan** solo lo puede hacer él.
       capturas de sitios de terceros, no fuente oficial. Barry Callebaut es el
       fabricante de chocolate más grande del mundo; no es el primer cliente de
       nadie.
+- [x] Canal de LinkedIn (28 nov 2026): nota de invitación con tope de 300,
+      mensaje aparte para cuando aceptan, búsqueda de personas por empresa, y
+      el canal sugerido cayendo al que tenga dato en vez de a un botón apagado.
+      De paso: el botón del teléfono prometía recordar en 7 días cuando la
+      secuencia ya era a 3.
 - [ ] Revisar cada tanto que las cifras de los planes sigan vigentes. La fecha
       de MIDA ya cambió una vez (de junio a agosto de 2027).
 - [ ] Antes de publicar `bolsillo.html` o `index.html` desde el repo: leer el
