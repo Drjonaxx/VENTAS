@@ -9,13 +9,26 @@ marca `[x]`. Lo de **Para Jonathan** solo lo puede hacer él.
 
 - **Boletín del Corredor** (tarea programada, lunes a viernes 6:41 am de Puerto
   Rico): busca novedades de precio del cacao, de las empresas del libro,
-  oportunidades publicadas y cambios de reglas; si hay algo, lo agrega a
+  oportunidades publicadas y cambios de reglas (desde el 29 nov 2026 vigila también
+  el corredor de frutas y víveres y las empresas nuevas del libro); si hay algo, lo agrega a
   `boletin.html` y avisa al teléfono. Si no hay nada, no escribe ni molesta.
+- **Cosecha semanal de contactos** (tarea programada, lunes 5:37 am de Puerto Rico):
+  busca hasta 8 empresas nuevas del corredor de alimentos —compradores en la isla,
+  exportadores en RD—, comprueba el WhatsApp en el sitio de cada una y las carga en
+  la Mesa de Bolsillo. Corre sin conectores: busca con WebSearch y abre los sitios
+  con curl o Chromium. Se le escapan los sitios que cargan el botón de WhatsApp
+  como widget aparte; con Composio no se le escaparían. Nunca le escribe a nadie.
 - **Pruebas** (`.github/workflows/ci.yml`, cada push): la app y los planes
   abren en Chromium sin errores, el lector de anuncios y el filtro de
   riesgo dan lo que tienen que dar.
 
 ## Para Jonathan
+
+- [ ] Si querés que la cosecha semanal use Composio, que encuentra más WhatsApp que
+      el plan B, hay que recrearla desde la página de tareas programadas de claude.ai
+      con el conector de Composio. Desde una sesión no se le pueden agregar conectores.
+- [ ] La corrida del boletín del 27 nov 2026 falló porque la cuenta llegó a su
+      límite de uso. Si se repite, el boletín y la cosecha no corren esos días.
 
 - [x] Fusionar `claude/automatizar-tareas-czbut9` a `main` (17 oct 2026).
 - [ ] Pasarle a Claude los cuatro datos del perfil: nombre legal completo,
